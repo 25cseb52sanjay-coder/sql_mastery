@@ -1,0 +1,43 @@
+{
+  "questions": [
+    {
+      "id": "q-l1-ch1-001",
+      "chapter_id": 1,
+      "type": "mcq",
+      "difficulty": "beginner",
+      "prompt": "Why are relational databases preferred over shared spreadsheets for multi-user applications?",
+      "dataset_id": null,
+      "points": 10,
+      "hints": [
+        "Think about what happens when two users edit the same record at the same moment."
+      ],
+      "options": [
+        "Databases cannot store numeric values.",
+        "Databases enforce integrity rules, concurrency, indexing, and access control.",
+        "Spreadsheets always run faster on millions of rows."
+      ],
+      "grading_rules": {
+        "order_sensitive": false,
+        "check_column_names": false
+      }
+    },
+    {
+      "id": "q-l1-ch2-001",
+      "chapter_id": 2,
+      "type": "sql",
+      "difficulty": "beginner",
+      "prompt": "List every student's full_name from the students table.",
+      "dataset_id": "school-v1",
+      "points": 20,
+      "hints": [
+        "Use SELECT with the full_name column.",
+        "Target the students table with FROM students."
+      ],
+      "grading_rules": {
+        "order_sensitive": false,
+        "check_column_names": true,
+        "float_tolerance": 0.000001
+      }
+    }
+  ]
+}

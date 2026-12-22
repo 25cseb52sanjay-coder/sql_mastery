@@ -1,0 +1,20 @@
+{
+  "datasets": [
+    {
+      "id": "school-v1",
+      "title": "University Enrollments",
+      "version": "1.0.0",
+      "seed_file": "content/datasets/school-v1.sql",
+      "tables": ["students", "courses", "enrollments"],
+      "description": "Students, courses, and enrollments with NULL grades for filtering and join exercises."
+    },
+    {
+      "id": "shop-v1",
+      "title": "Online Retail Store",
+      "version": "1.0.0",
+      "seed_file": "content/datasets/shop-v1.sql",
+      "tables": ["customers", "products", "orders", "order_items"],
+      "description": "Customers, products, orders, and order line items for aggregation and revenue analysis."
+    }
+  ]
+}

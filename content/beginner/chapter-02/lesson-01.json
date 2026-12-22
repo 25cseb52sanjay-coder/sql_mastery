@@ -1,0 +1,90 @@
+{
+  "slug": "database-fundamentals",
+  "level": 1,
+  "chapter": 2,
+  "position": 1,
+  "title": "Database Fundamentals",
+  "estimated_minutes": 15,
+  "runnable_in_playground": false,
+  "status": "published",
+  "sections": {
+    "overview": "Relational databases organize information into tables made of rows and columns. Understanding tables, primary keys, foreign keys, and schemas lets you read any real-world database design confidently.",
+    "learning_objectives": [
+      "Define tables, rows, columns, and schemas.",
+      "Explain the role of a primary key in uniquely identifying a row.",
+      "Recognize how foreign keys connect related tables."
+    ],
+    "prerequisites": [
+      "Introduction to Databases (Chapter 1)."
+    ],
+    "core_concepts": [
+      {
+        "heading": "Tables, Rows, and Columns",
+        "body": "A table stores one kind of entity (for example, students or courses). Each row is a single record, and each column is an attribute with a specific data type."
+      },
+      {
+        "heading": "Primary Keys",
+        "body": "A primary key uniquely identifies every row in a table. It must be unique and never NULL—commonly an integer ID or UUID."
+      },
+      {
+        "heading": "Foreign Keys and Schemas",
+        "body": "A foreign key stores the primary key of a related row in another table. The complete blueprint of tables, columns, types, and keys is called the schema."
+      }
+    ],
+    "syntax": "CREATE TABLE students (\n  id INT PRIMARY KEY,\n  full_name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) UNIQUE NOT NULL\n);",
+    "worked_examples": [
+      {
+        "title": "Reading a two-table relationship",
+        "sql": "CREATE TABLE enrollments (\n  id INT PRIMARY KEY,\n  student_id INT NOT NULL,\n  course_code VARCHAR(20) NOT NULL,\n  FOREIGN KEY (student_id) REFERENCES students(id)\n);",
+        "output": "Table created with referential link to students(id)",
+        "explanation": "Every enrollment must reference an existing student ID, preventing orphan enrollment records."
+      }
+    ],
+    "step_by_step_walkthrough": [
+      "Start by listing each table name in your schema.",
+      "For each table, identify the primary key column.",
+      "Inspect column data types and constraints (such as NOT NULL or UNIQUE).",
+      "Trace foreign keys to understand how tables relate to one another."
+    ],
+    "common_mistakes": [
+      "Using a person's name as a primary key (two people can share the same name).",
+      "Storing multiple values in one comma-separated column instead of using a child table.",
+      "Forgetting to mark required columns as NOT NULL."
+    ],
+    "best_practices": [
+      "Use consistent naming conventions (e.g. snake_case table and column names).",
+      "Keep every column focused on a single value.",
+      "Give every table an explicit primary key."
+    ],
+    "real_world_use_cases": [
+      "Linking users to orders in a retail database.",
+      "Connecting employees to departments in an HR system.",
+      "Mapping students to course enrollments in a university portal."
+    ],
+    "practice_exercises": [
+      "Sketch columns and a primary key for a products table.",
+      "Explain why order_items needs a foreign key pointing to orders."
+    ],
+    "key_takeaways": [
+      "Tables hold entities; rows are records; columns are typed attributes.",
+      "Primary keys uniquely identify rows; foreign keys link tables safely.",
+      "A schema documents the structure and rules of a database."
+    ],
+    "quick_quiz": [
+      {
+        "question": "Which rule MUST hold for every primary key value?",
+        "options": [
+          "It must be sorted alphabetically.",
+          "It must be unique and not NULL.",
+          "It must be stored as text."
+        ],
+        "correct_index": 1,
+        "explanation": "Primary keys uniquely identify each row, so duplicates and NULL values are forbidden."
+      }
+    ],
+    "further_reading": [
+      "Next lesson: DBMS and RDBMS (differences, relational model, and SQL dialects)."
+    ],
+    "next_lesson_slug": "dbms-and-rdbms"
+  }
+}

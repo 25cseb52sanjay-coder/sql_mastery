@@ -1,0 +1,42 @@
+{
+  "projects": [
+    {
+      "slug": "student-roster-audit",
+      "title": "Student Roster Audit",
+      "dataset_id": "school-v1",
+      "difficulty": "beginner",
+      "summary": "Explore student enrollments, filter missing grades, and summarize course loads.",
+      "steps": [
+        {
+          "position": 1,
+          "title": "List all students",
+          "prompt": "Retrieve full_name and city for every student ordered alphabetically by full_name."
+        },
+        {
+          "position": 2,
+          "title": "Find pending grades",
+          "prompt": "List enrollment IDs where grade IS NULL."
+        }
+      ]
+    },
+    {
+      "slug": "store-revenue-snapshot",
+      "title": "Store Revenue Snapshot",
+      "dataset_id": "shop-v1",
+      "difficulty": "beginner",
+      "summary": "Inspect completed orders and calculate line-item revenue totals.",
+      "steps": [
+        {
+          "position": 1,
+          "title": "Completed orders only",
+          "prompt": "Retrieve order IDs and order dates for orders with status = 'completed'."
+        },
+        {
+          "position": 2,
+          "title": "Highest priced product",
+          "prompt": "Return the name and unit_price of the single most expensive product."
+        }
+      ]
+    }
+  ]
+}

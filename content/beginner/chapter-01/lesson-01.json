@@ -1,0 +1,90 @@
+{
+  "slug": "introduction-to-databases",
+  "level": 1,
+  "chapter": 1,
+  "position": 1,
+  "title": "Introduction to Databases",
+  "estimated_minutes": 12,
+  "runnable_in_playground": false,
+  "status": "published",
+  "sections": {
+    "overview": "Databases store structured information so applications can find, update, and protect data reliably at scale. This lesson explains the difference between raw data and useful information, and why spreadsheets break down for real software systems.",
+    "learning_objectives": [
+      "Distinguish raw data from structured information.",
+      "Explain why software uses databases instead of flat files or spreadsheets.",
+      "Identify common database workloads (OLTP vs. analytics)."
+    ],
+    "prerequisites": [
+      "None — this is the first lesson in SQL MASTERY."
+    ],
+    "core_concepts": [
+      {
+        "heading": "Data vs. Information",
+        "body": "Data is a raw fact such as 42, '2026-12-22', or 'Chennai'. Information adds context and structure—for example, knowing that order #42 was placed on 2026-12-22 by a customer in Chennai."
+      },
+      {
+        "heading": "Why Not Just Use Spreadsheets?",
+        "body": "Spreadsheets work well for small personal lists, but struggle when multiple users edit simultaneously, data grows past hundreds of thousands of rows, or strict integrity rules must be enforced automatically."
+      },
+      {
+        "heading": "Core Guarantees of a Database",
+        "body": "A database provides fast search via indexes, concurrent multi-user access, access control, backup and recovery, and rules that prevent invalid or half-written records."
+      }
+    ],
+    "syntax": "-- Conceptual preview: asking a database a question with SQL\nSELECT customer_name, city\nFROM customers\nWHERE city = 'Chennai';",
+    "worked_examples": [
+      {
+        "title": "From messy notes to structured facts",
+        "sql": "-- Structured representation inside a relational table\n-- id | customer_name | city\n-- 1  | Ananya        | Chennai\n-- 2  | Vikram        | Bengaluru\nSELECT customer_name FROM customers WHERE id = 1;",
+        "output": "Ananya",
+        "explanation": "Giving each fact a named column and a consistent type makes automated querying reliable."
+      }
+    ],
+    "step_by_step_walkthrough": [
+      "Identify the entities your application tracks (e.g. customers, orders, products).",
+      "Decide which facts belong to each entity and give them clear, consistent names.",
+      "Separate data storage (the database) from presentation (the web app or report).",
+      "Query the database whenever the app needs up-to-date information."
+    ],
+    "common_mistakes": [
+      "Treating a database like a dump of unvalidated text rather than typed fields.",
+      "Assuming a single spreadsheet file is safe for concurrent multi-user writes.",
+      "Mixing unrelated data in one wide list, leading to duplicate and inconsistent updates."
+    ],
+    "best_practices": [
+      "Store raw, atomic facts rather than pre-formatted display strings.",
+      "Use a dedicated database system whenever more than one user or process writes data.",
+      "Plan backups and access control from day one."
+    ],
+    "real_world_use_cases": [
+      "E-commerce stores tracking inventory, carts, and completed orders.",
+      "Banking systems recording transfers where partial updates must never occur.",
+      "Learning platforms storing user accounts, lesson progress, and quiz attempts."
+    ],
+    "practice_exercises": [
+      "List three facts (data) about a library book and turn them into structured columns.",
+      "Name two problems that happen when ten people edit the same order spreadsheet at once."
+    ],
+    "key_takeaways": [
+      "Information is data with structure and context.",
+      "Databases solve scale, concurrency, security, and integrity problems that flat files cannot.",
+      "SQL is the standard language for asking relational databases questions."
+    ],
+    "quick_quiz": [
+      {
+        "question": "Which statement best describes the difference between data and information?",
+        "options": [
+          "Data is always numeric; information is always text.",
+          "Data consists of raw facts; information adds context and meaning.",
+          "Information can only be stored in spreadsheets."
+        ],
+        "correct_index": 1,
+        "explanation": "Raw values like '42' only become information when given context such as 'order total is 42 USD'."
+      }
+    ],
+    "further_reading": [
+      "Next lesson: Database Fundamentals (tables, rows, columns, keys, and schemas)."
+    ],
+    "next_lesson_slug": "database-fundamentals"
+  }
+}

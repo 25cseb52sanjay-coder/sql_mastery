@@ -1,0 +1,90 @@
+{
+  "slug": "dbms-and-rdbms",
+  "level": 1,
+  "chapter": 3,
+  "position": 1,
+  "title": "DBMS and RDBMS",
+  "estimated_minutes": 12,
+  "runnable_in_playground": false,
+  "status": "published",
+  "sections": {
+    "overview": "A DBMS manages databases; an RDBMS manages relational databases built around tables, keys, and SQL. This lesson places MySQL 8.4 alongside PostgreSQL, SQL Server, and SQLite so you know what is standard SQL and what is dialect-specific.",
+    "learning_objectives": [
+      "Explain the difference between a DBMS and an RDBMS.",
+      "Identify major relational database engines used in industry.",
+      "Recognize why SQL dialects differ slightly across vendors."
+    ],
+    "prerequisites": [
+      "Database Fundamentals (Chapter 2)."
+    ],
+    "core_concepts": [
+      {
+        "heading": "DBMS vs. RDBMS",
+        "body": "DBMS (Database Management System) is the broad category of software that stores and retrieves data. An RDBMS (Relational DBMS) specifically enforces the relational model with tables, typed columns, and referential integrity."
+      },
+      {
+        "heading": "MySQL Among Relational Engines",
+        "body": "MySQL is widely deployed for web applications, SaaS platforms, and content systems. Other major RDBMS engines include PostgreSQL, Oracle Database, Microsoft SQL Server, and embedded SQLite."
+      },
+      {
+        "heading": "SQL Standards and Dialects",
+        "body": "Core queries like SELECT, WHERE, JOIN, and GROUP BY follow the ANSI SQL standard. Vendors add extensions for identifiers, pagination, JSON, and procedural code."
+      }
+    ],
+    "syntax": "-- MySQL uses backticks for quoted identifiers\nSELECT `id`, `title`\nFROM `lessons`\nLIMIT 5;",
+    "worked_examples": [
+      {
+        "title": "Checking your MySQL server version",
+        "sql": "SELECT VERSION();",
+        "output": "8.4.x",
+        "explanation": "All SQL MASTERY sandboxes target MySQL 8.4 LTS so your queries match modern production defaults."
+      }
+    ],
+    "step_by_step_walkthrough": [
+      "Determine whether your project needs relational integrity (most transactional apps do).",
+      "Choose an RDBMS based on ecosystem, operational needs, and team familiarity.",
+      "Learn standard SQL concepts first so skills transfer across databases.",
+      "Check vendor documentation for dialect-specific functions and syntax."
+    ],
+    "common_mistakes": [
+      "Assuming MySQL backtick quoting works identically in PostgreSQL or SQL Server.",
+      "Treating non-relational stores as a drop-in replacement for strongly linked data.",
+      "Ignoring server version differences (such as MySQL 5.7 vs. 8.4)."
+    ],
+    "best_practices": [
+      "Prefer standard ANSI SQL when multiple ways exist to write a query.",
+      "Always verify your target database version before using newer features.",
+      "Separate application metadata cleanly from practice environments when needed."
+    ],
+    "real_world_use_cases": [
+      "Choosing MySQL 8.4 for high-read web services and e-commerce backends.",
+      "Using PostgreSQL for complex analytical queries and strict standards compliance.",
+      "Using SQLite for lightweight local mobile or desktop app storage."
+    ],
+    "practice_exercises": [
+      "Compare two differences between MySQL and PostgreSQL syntax.",
+      "Explain why knowing ANSI SQL helps when switching database engines."
+    ],
+    "key_takeaways": [
+      "Every RDBMS is a DBMS, but not every DBMS is relational.",
+      "MySQL 8.4 is a mature, widely used LTS RDBMS.",
+      "Core SQL transfers across engines; watch for small dialect differences."
+    ],
+    "quick_quiz": [
+      {
+        "question": "Which identifier quoting character is specific to MySQL (by default)?",
+        "options": [
+          "Square brackets [name]",
+          "Backticks `name`",
+          "Single quotes 'name'"
+        ],
+        "correct_index": 1,
+        "explanation": "MySQL uses backticks (`) for identifiers by default; single quotes are for string literals."
+      }
+    ],
+    "further_reading": [
+      "Next chapter: Installing MySQL locally (Windows, macOS, Linux, and client tools)."
+    ],
+    "next_lesson_slug": null
+  }
+}
