@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
-from app.routers import auth, content, health
+from app.routers import auth, content, health, practice, progress, projects
 
 
 def create_app() -> FastAPI:
@@ -25,6 +25,9 @@ def create_app() -> FastAPI:
     app.include_router(health.router, prefix=settings.api_prefix, tags=["health"])
     app.include_router(auth.router, prefix=f"{settings.api_prefix}/auth", tags=["auth"])
     app.include_router(content.router, prefix=settings.api_prefix, tags=["content"])
+    app.include_router(practice.router, prefix=settings.api_prefix, tags=["practice"])
+    app.include_router(projects.router, prefix=settings.api_prefix, tags=["projects"])
+    app.include_router(progress.router, prefix=settings.api_prefix, tags=["progress"])
     return app
 
 
