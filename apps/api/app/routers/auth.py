@@ -32,7 +32,7 @@ def _set_session_cookie(response: Response, raw_token: str) -> None:
         value=raw_token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         max_age=settings.session_ttl_hours * 3600,
         path="/",
         domain=settings.cookie_domain or None,
@@ -45,6 +45,8 @@ def _clear_session_cookie(response: Response) -> None:
         key=SESSION_COOKIE_NAME,
         path="/",
         domain=settings.cookie_domain or None,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
     )
 
 

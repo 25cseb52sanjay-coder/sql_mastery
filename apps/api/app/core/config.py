@@ -1,4 +1,6 @@
 from functools import lru_cache
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +22,7 @@ class Settings(BaseSettings):
     session_ttl_hours: int = 168
     cookie_domain: str | None = None
     cookie_secure: bool = False
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
 
     runner_url: str = "http://localhost:8090"
     runner_internal_token: str = "dev-runner-token"
