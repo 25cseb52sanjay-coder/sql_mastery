@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "target_initial_release_levels": [1, 2, 3, 4],
+  "levels": [
+    { "id": 1, "slug": "foundations", "title": "SQL Foundations", "chapters": [1, 7], "published": false },
+    { "id": 2, "slug": "ddl", "title": "DDL", "chapters": [8, 13], "published": false },
+    { "id": 3, "slug": "dml", "title": "DML", "chapters": [14, 17], "published": false },
+    { "id": 4, "slug": "dql", "title": "DQL", "chapters": [18, 29], "published": false },
+    { "id": 5, "slug": "intermediate", "title": "Intermediate SQL", "chapters": [30, 45], "published": false },
+    { "id": 6, "slug": "advanced", "title": "Advanced SQL", "chapters": [46, 61], "published": false },
+    { "id": 7, "slug": "database-design", "title": "Database Design", "chapters": [62, 71], "published": false },
+    { "id": 8, "slug": "professional", "title": "Professional Development", "chapters": [72, 80], "published": false }
+  ]
+}

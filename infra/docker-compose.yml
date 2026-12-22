@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sqlmastery-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sqlmastery
+      POSTGRES_USER: sqlmastery
+      POSTGRES_PASSWORD: changeme
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sqlmastery -d sqlmastery"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Reference MySQL 8.4 image for local runner development/testing.
+  # Production sandboxes are spawned dynamically by apps/runner inside an isolated VM.
+  mysql-sandbox-template:
+    build:
+      context: ../apps/runner/mysql
+      dockerfile: Dockerfile
+    image: sqlmastery-mysql:8.4
+    profiles:
+      - sandbox
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: practice
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+      - /var/run/mysqld:size=16m
+      - /var/lib/mysql:size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    networks:
+      - sandbox_internal
+
+volumes:
+  postgres_data:
+
+networks:
+  sandbox_internal:
+    internal: true

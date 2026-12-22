@@ -1,0 +1,25 @@
+:root {
+  --color-background: #ffffff;
+  --color-surface: #f3f4f6;
+  --color-text: #14213d;
+  --color-text-muted: #566174;
+  --color-primary: #2f55d4;
+  --color-accent: #8a6500;
+  --color-border: #cbd2dc;
+}
+
+.dark {
+  --color-background: #111318;
+  --color-surface: #1a2030;
+  --color-text: #f8fafc;
+  --color-text-muted: #a3adbf;
+  --color-primary: #7c9bff;
+  --color-accent: #e0b84c;
+  --color-border: #39445a;
+}
+
+html,
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
