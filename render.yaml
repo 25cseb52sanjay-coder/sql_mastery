@@ -1,8 +1,9 @@
-# Render Blueprint for SQL MASTERY Backend API & Application Database.
+# Render Blueprint for SQL MASTERY Backend API.
 #
-# Note: Render hosts the FastAPI API and PostgreSQL cleanly.
-# For Phase 5 isolated MySQL 8.4 Docker sandboxes, deploy apps/runner on a
-# separate Linux VM (Render does not support Docker-in-Docker).
+# Production PostgreSQL is hosted on Neon (NOT Render PostgreSQL).
+# Set DATABASE_URL manually in the Render Dashboard.
+# Browser requests are proxied through Next.js rewrites on Vercel, so session
+# cookies are same-origin and use COOKIE_SAMESITE=lax.
 
 services:
   - type: web
@@ -18,8 +19,6 @@ services:
         value: production
       - key: PYTHON_VERSION
         value: 3.13.4
-      # Set to your Neon PostgreSQL connection string in the Render Dashboard.
-      # Using sync: false prevents Blueprint syncs from overwriting it.
       - key: DATABASE_URL
         sync: false
       - key: SECRET_KEY
@@ -27,16 +26,12 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAMESITE
-        value: "none"
+        value: "lax"
+      - key: ALLOW_REGISTRATION
+        value: "false"
       - key: CORS_ORIGINS
         sync: false
       - key: RUNNER_URL
         sync: false
       - key: RUNNER_INTERNAL_TOKEN
         generateValue: true
-
-databases:
-  - name: sql-mastery-db
-    plan: free
-    databaseName: sqlmastery
-    user: sqlmastery
