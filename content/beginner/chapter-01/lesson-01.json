@@ -4,72 +4,145 @@
   "chapter": 1,
   "position": 1,
   "title": "Introduction to Databases",
-  "estimated_minutes": 12,
+  "estimated_minutes": 18,
   "runnable_in_playground": false,
-  "status": "published",
+  "status": "draft",
+  "verified_on_mysql_8_4": false,
   "sections": {
-    "overview": "Databases store structured information so applications can find, update, and protect data reliably at scale. This lesson explains the difference between raw data and useful information, and why spreadsheets break down for real software systems.",
+    "simple_explanation": "A database is an organized digital filing system that lets apps save, search, and update information reliably — even when many people use it at the same time.",
+    "overview": "Databases store structured information so applications can find, update, and protect data reliably at scale. This lesson explains the difference between raw data and useful information, why spreadsheets break down for real software systems, and the two main database workloads (OLTP and OLAP).",
     "learning_objectives": [
       "Distinguish raw data from structured information.",
       "Explain why software uses databases instead of flat files or spreadsheets.",
-      "Identify common database workloads (OLTP vs. analytics)."
+      "Compare OLTP (transactional) and OLAP (analytical) workloads."
     ],
     "prerequisites": [
       "None — this is the first lesson in SQL MASTERY."
     ],
-    "core_concepts": [
+    "detailed_theory": [
       {
         "heading": "Data vs. Information",
-        "body": "Data is a raw fact such as 42, '2026-12-22', or 'Chennai'. Information adds context and structure—for example, knowing that order #42 was placed on 2026-12-22 by a customer in Chennai."
+        "body": "Data consists of raw, isolated facts such as 42, '2026-12-22', or 'Chennai'. Information emerges when raw facts are placed inside a clear structure and given meaning — for example, knowing that student Rohan Verma resides in Hyderabad and enrolled in 2026."
       },
       {
-        "heading": "Why Not Just Use Spreadsheets?",
-        "body": "Spreadsheets work well for small personal lists, but struggle when multiple users edit simultaneously, data grows past hundreds of thousands of rows, or strict integrity rules must be enforced automatically."
+        "heading": "Why Flat Files and Spreadsheets Fail at Scale",
+        "body": "Spreadsheets are great for personal budgets and small ad-hoc lists. For multi-user software they break down due to concurrent write conflicts, lack of strict type and constraint enforcement, poor indexing performance on large datasets, fragile file-level permissions, and high risk of accidental partial edits."
       },
       {
-        "heading": "Core Guarantees of a Database",
-        "body": "A database provides fast search via indexes, concurrent multi-user access, access control, backup and recovery, and rules that prevent invalid or half-written records."
+        "heading": "What a Database Gives Software",
+        "body": "A database system provides structured storage, atomic updates (all-or-nothing operations), concurrent access control, indexes for fast lookups, user authentication/authorization, and reliable backup and recovery mechanisms."
+      },
+      {
+        "heading": "OLTP vs. OLAP Workloads",
+        "body": "OLTP (Online Transaction Processing) handles many small, fast reads and writes from live applications — like placing an order or recording an enrollment. OLAP (Online Analytical Processing) runs fewer, heavier queries summarizing large volumes of historical data for reporting and trends."
       }
     ],
-    "syntax": "-- Conceptual preview: asking a database a question with SQL\nSELECT customer_name, city\nFROM customers\nWHERE city = 'Chennai';",
+    "core_concepts": [
+      {
+        "heading": "Raw Data vs. Context",
+        "body": "Context turns raw values into decisions. Column names, data types, and relationships provide that context."
+      },
+      {
+        "heading": "Concurrency & Integrity",
+        "body": "Databases coordinate simultaneous edits safely and enforce rules automatically so invalid records cannot slip in."
+      },
+      {
+        "heading": "Transactional vs. Analytical",
+        "body": "OLTP prioritizes fast individual transactions; OLAP prioritizes scanning and aggregating historical data."
+      }
+    ],
+    "syntax": "-- Preview: asking a database a question using SQL\nSELECT full_name, city\nFROM students\nWHERE city = 'Chennai';",
+    "syntax_breakdown": [
+      { "part": "SELECT full_name, city", "explanation": "Specifies which columns of information to retrieve." },
+      { "part": "FROM students", "explanation": "Identifies the table holding the structured student records." },
+      { "part": "WHERE city = 'Chennai'", "explanation": "Filters rows so only students matching the condition are returned." },
+      { "part": ";", "explanation": "Terminates the SQL statement in MySQL." }
+    ],
     "worked_examples": [
       {
-        "title": "From messy notes to structured facts",
-        "sql": "-- Structured representation inside a relational table\n-- id | customer_name | city\n-- 1  | Ananya        | Chennai\n-- 2  | Vikram        | Bengaluru\nSELECT customer_name FROM customers WHERE id = 1;",
-        "output": "Ananya",
-        "explanation": "Giving each fact a named column and a consistent type makes automated querying reliable."
+        "title": "Inspecting structured student data (school-v1)",
+        "sql": "SELECT id, full_name, city FROM students;",
+        "output": "",
+        "explanation": "Each row represents one student and each column holds one well-defined attribute."
+      },
+      {
+        "title": "Inspecting structured course catalog data (school-v1)",
+        "sql": "SELECT code, title, credits FROM courses;",
+        "output": "",
+        "explanation": "Storing courses separately avoids repeating course titles on every enrollment."
+      },
+      {
+        "title": "Viewing customer records in an online store (shop-v1)",
+        "sql": "SELECT id, name, city FROM customers;",
+        "output": "",
+        "explanation": "Separating customers from orders makes updating a customer's city reliable and single-point."
+      },
+      {
+        "title": "Viewing product prices with fixed decimal precision (shop-v1)",
+        "sql": "SELECT sku, name, unit_price FROM products;",
+        "output": "",
+        "explanation": "Typing unit_price as DECIMAL keeps currency values exact rather than approximate."
+      },
+      {
+        "title": "Filtering live order status (OLTP preview, shop-v1)",
+        "sql": "SELECT id, customer_id, status FROM orders WHERE status = 'pending';",
+        "output": "",
+        "explanation": "An operational system queries small slices of live state quickly."
       }
     ],
     "step_by_step_walkthrough": [
-      "Identify the entities your application tracks (e.g. customers, orders, products).",
-      "Decide which facts belong to each entity and give them clear, consistent names.",
-      "Separate data storage (the database) from presentation (the web app or report).",
-      "Query the database whenever the app needs up-to-date information."
+      "Identify the real-world things (entities) your software tracks, such as students, courses, or orders.",
+      "Separate unrelated facts into distinct tables rather than one giant spreadsheet.",
+      "Give each column a single meaning and consistent data type.",
+      "Use SQL to retrieve or update exact subsets of information instead of editing raw files manually."
     ],
     "common_mistakes": [
-      "Treating a database like a dump of unvalidated text rather than typed fields.",
-      "Assuming a single spreadsheet file is safe for concurrent multi-user writes.",
-      "Mixing unrelated data in one wide list, leading to duplicate and inconsistent updates."
+      {
+        "mistake": "Using a shared CSV or spreadsheet file as an application backend.",
+        "correction": "Use a proper database engine that handles concurrent writes and enforces constraints.",
+        "why": "Simultaneous saves to a flat file silently overwrite changes or corrupt the file."
+      },
+      {
+        "mistake": "Storing unrelated facts together in one wide table.",
+        "correction": "Group facts by entity (e.g. customers, orders, products) and link them with keys.",
+        "why": "Repeating customer details on every order causes update anomalies and wasted storage."
+      },
+      {
+        "mistake": "Saving numeric prices or dates as unvalidated plain text.",
+        "correction": "Use DECIMAL for money, INT for counts, and DATE/DATETIME for calendar values.",
+        "why": "Text columns sort incorrectly ('10' before '2') and allow invalid values like 'N/A'."
+      }
     ],
     "best_practices": [
       "Store raw, atomic facts rather than pre-formatted display strings.",
       "Use a dedicated database system whenever more than one user or process writes data.",
-      "Plan backups and access control from day one."
+      "Keep transactional (OLTP) design clean before adding reporting layers."
     ],
     "real_world_use_cases": [
-      "E-commerce stores tracking inventory, carts, and completed orders.",
-      "Banking systems recording transfers where partial updates must never occur.",
-      "Learning platforms storing user accounts, lesson progress, and quiz attempts."
+      "E-commerce platforms tracking customers, products, carts, and completed orders.",
+      "University portals managing students, courses, and enrollments.",
+      "Banking ledgers guaranteeing transfers never leave money half-debited."
     ],
     "practice_exercises": [
-      "List three facts (data) about a library book and turn them into structured columns.",
-      "Name two problems that happen when ten people edit the same order spreadsheet at once."
+      "List four columns for a library books table and explain each column's meaning.",
+      "Give one OLTP action and one OLAP question for the shop-v1 online retail store."
+    ],
+    "interview_points": [
+      {
+        "question": "What is the difference between data and information?",
+        "answer": "Data consists of raw, uncontextualized facts; information is processed, structured data with meaning that supports decisions."
+      },
+      {
+        "question": "How do OLTP and OLAP differ?",
+        "answer": "OLTP handles high-frequency, low-latency small reads/writes for live operations; OLAP handles complex, read-heavy aggregations over historical data."
+      }
     ],
     "key_takeaways": [
-      "Information is data with structure and context.",
-      "Databases solve scale, concurrency, security, and integrity problems that flat files cannot.",
-      "SQL is the standard language for asking relational databases questions."
+      "Information is data organized with structure and context.",
+      "Databases solve concurrency, integrity, security, and scale problems that flat files cannot.",
+      "OLTP serves live app operations; OLAP serves analytics and reporting."
     ],
+    "summary": "Databases replace fragile flat files with structured, concurrent, integrity-checked storage. Knowing how raw facts become typed tables — and whether a workload is OLTP or OLAP — is the foundation for everything that follows in MySQL 8.4.",
     "quick_quiz": [
       {
         "question": "Which statement best describes the difference between data and information?",
@@ -79,12 +152,20 @@
           "Information can only be stored in spreadsheets."
         ],
         "correct_index": 1,
-        "explanation": "Raw values like '42' only become information when given context such as 'order total is 42 USD'."
+        "explanation": "Raw values like '42' become information only when structured with context such as 'order total is 42.00'."
       }
     ],
     "further_reading": [
       "Next lesson: Database Fundamentals (tables, rows, columns, keys, and schemas)."
     ],
+    "sources": [
+      {
+        "title": "MySQL 8.4 Reference Manual (Overview)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/",
+        "date_checked": "2026-12-23"
+      }
+    ],
+    "prev_lesson_slug": null,
     "next_lesson_slug": "database-fundamentals"
   }
 }

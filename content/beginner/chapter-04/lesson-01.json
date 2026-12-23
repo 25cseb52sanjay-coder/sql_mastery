@@ -1,0 +1,177 @@
+{
+  "slug": "installing-mysql",
+  "level": 1,
+  "chapter": 4,
+  "position": 1,
+  "title": "Installing MySQL 8.4",
+  "estimated_minutes": 18,
+  "runnable_in_playground": false,
+  "status": "draft",
+  "verified_on_mysql_8_4": false,
+  "sections": {
+    "simple_explanation": "MySQL has two parts: the server (mysqld) that stores and runs queries, and the client (mysql) you use to type commands and read results. You install both, set a root password, and keep local dev bound to 127.0.0.1.",
+    "overview": "This lesson walks through installing MySQL 8.4 LTS safely on Windows, macOS, or Linux, starting the server with safe local-only flags, connecting with the CLI client, understanding ports, and setting a root password before running anything else.",
+    "learning_objectives": [
+      "Distinguish the MySQL server process (mysqld) from client tools (mysql, Workbench, Shell).",
+      "Start a local MySQL 8.4 instance safely bound to 127.0.0.1.",
+      "Set a strong root password and verify the connection from the CLI."
+    ],
+    "prerequisites": [
+      "DBMS and RDBMS (Chapter 3)."
+    ],
+    "detailed_theory": [
+      {
+        "heading": "Server vs. Client Architecture",
+        "body": "mysqld is the background database server owning the data files and listening on a TCP port (default 3306; alternate port 3307 avoids conflicts with an existing MySQL 8.0 install). Client tools such as mysql CLI, MySQL Shell, and MySQL Workbench send SQL statements over TCP or sockets to mysqld."
+      },
+      {
+        "heading": "Safe Local Network Binding",
+        "body": "Always pass --bind-address=127.0.0.1 for local learning instances so other computers on your Wi-Fi or LAN cannot reach your database. Passing --mysqlx=OFF skips opening the extra port 33060 if you do not need the X Protocol."
+      },
+      {
+        "heading": "Setting the Root Password First",
+        "body": "If you initialize a portable instance with --initialize-insecure, root starts with an empty password. Immediately connect locally and run ALTER USER 'root'@'localhost' IDENTIFIED BY '...' before creating tables or loading data. Never commit passwords into source files or Git."
+      },
+      {
+        "heading": "Platform Installation Options",
+        "body": "On Windows, use either the MySQL 8.4 LTS MSI installer or the portable ZIP archive extracted to a spacious drive (e.g. F:\\dev\\mysql-8.4). On macOS, use Homebrew (brew install mysql@8.4). On Linux, use the official MySQL APT/YUM repository."
+      }
+    ],
+    "core_concepts": [
+      {
+        "heading": "mysqld vs. mysql",
+        "body": "mysqld runs the database engine; mysql is the interactive command-line client."
+      },
+      {
+        "heading": "Ports & Binding",
+        "body": "Default port is 3306; running 8.4 on 3307 lets it coexist cleanly beside an existing 8.0 service."
+      },
+      {
+        "heading": "Least Exposure",
+        "body": "Bind local dev instances to 127.0.0.1 and set a root password before doing anything else."
+      }
+    ],
+    "syntax": "mysql -h 127.0.0.1 -P 3307 -u root -p",
+    "syntax_breakdown": [
+      { "part": "-h 127.0.0.1", "explanation": "Connects explicitly over TCP to localhost." },
+      { "part": "-P 3307", "explanation": "Selects the port (uppercase -P; default is 3306)." },
+      { "part": "-u root", "explanation": "Specifies the user account name." },
+      { "part": "-p", "explanation": "Prompts interactively for the password without putting it in shell history." }
+    ],
+    "worked_examples": [
+      {
+        "title": "Confirm the connected MySQL version",
+        "sql": "SELECT VERSION();",
+        "output": "",
+        "explanation": "Verifies you reached MySQL 8.4 rather than an older 8.0 service on another port."
+      },
+      {
+        "title": "Check which account you are logged in as",
+        "sql": "SELECT CURRENT_USER();",
+        "output": "",
+        "explanation": "Displays the authenticated user@host pair matched by MySQL."
+      },
+      {
+        "title": "Check the active server port",
+        "sql": "SELECT @@port;",
+        "output": "",
+        "explanation": "Confirms the server port (for example 3307)."
+      },
+      {
+        "title": "Confirm local-only bind address",
+        "sql": "SELECT @@bind_address;",
+        "output": "",
+        "explanation": "Confirms MySQL is listening only on 127.0.0.1 for safety."
+      },
+      {
+        "title": "Check server hostname and data directory location",
+        "sql": "SELECT @@hostname, @@datadir;",
+        "output": "",
+        "explanation": "Helps confirm you initialized and booted the exact MySQL 8.4 instance you intended."
+      }
+    ],
+    "step_by_step_walkthrough": [
+      "Download the official MySQL 8.4 LTS package or portable ZIP.",
+      "Initialize a dedicated data directory on a drive with plenty of free space.",
+      "Start mysqld with --bind-address=127.0.0.1 --port=3307 --mysqlx=OFF.",
+      "Connect locally and set a strong root password immediately.",
+      "Verify VERSION(), CURRENT_USER(), and @@port before running any SQL lessons."
+    ],
+    "common_mistakes": [
+      {
+        "mistake": "Passing the password directly on the command line (-pMyPassword).",
+        "correction": "Use -p with no value attached so MySQL prompts securely.",
+        "why": "Passwords typed on the command line stay saved in shell history and process lists."
+      },
+      {
+        "mistake": "Using lowercase -p for the port number.",
+        "correction": "Use uppercase -P for port and lowercase -p for password.",
+        "why": "Lowercase -p3307 tells mysql that '3307' is your password!"
+      },
+      {
+        "mistake": "Leaving a local MySQL instance bound to 0.0.0.0 with no password.",
+        "correction": "Bind to 127.0.0.1 and set a password immediately after initialization.",
+        "why": "Exposing an unsecured port on a shared Wi-Fi network lets anyone read or wipe your databases."
+      }
+    ],
+    "best_practices": [
+      "Keep data directories separate from application repositories.",
+      "Use an alternate port (3307) when running 8.4 alongside an existing 8.0 install.",
+      "Never store database passwords inside Git-tracked files."
+    ],
+    "real_world_use_cases": [
+      "Running isolated local MySQL versions side-by-side when upgrading apps from 8.0 to 8.4.",
+      "Using CLI tools to automate scripts and database health checks on servers.",
+      "Using MySQL Workbench for visual schema inspection during development."
+    ],
+    "practice_exercises": [
+      "Check which port your local MySQL 8.4 server uses and confirm @@bind_address is 127.0.0.1.",
+      "Write the safe CLI command to connect to localhost port 3307 as user 'learner' with a password prompt."
+    ],
+    "interview_points": [
+      {
+        "question": "What is the default port for MySQL, and what is port 33060?",
+        "answer": "Port 3306 is the classic MySQL protocol port; port 33060 is used by the X Protocol (disabled with --mysqlx=OFF)."
+      },
+      {
+        "question": "Why does -p take no space before an inline password, and why should you avoid inline passwords?",
+        "answer": "Because a space makes mysql treat the next word as the database name. Avoid inline passwords entirely so they are not leaked in shell history or process tables."
+      }
+    ],
+    "key_takeaways": [
+      "mysqld is the server; mysql is the CLI client.",
+      "Use --bind-address=127.0.0.1, --mysqlx=OFF, and an explicit port like 3307 for local 8.4.",
+      "Set the root password before anything else and keep it out of Git."
+    ],
+    "summary": "A clean local MySQL 8.4 setup isolates its data directory, binds strictly to 127.0.0.1, sets a strong root password immediately, and verifies connection details with VERSION(), CURRENT_USER(), and @@port.",
+    "quick_quiz": [
+      {
+        "question": "Which flag specifies port 3307 in the mysql CLI client?",
+        "options": [
+          "-p 3307",
+          "-P 3307",
+          "--password=3307"
+        ],
+        "correct_index": 1,
+        "explanation": "Uppercase -P sets the TCP port; lowercase -p triggers a password prompt."
+      }
+    ],
+    "further_reading": [
+      "Next lesson: SQL Syntax (statements, identifiers, comments, and SQL sublanguages)."
+    ],
+    "sources": [
+      {
+        "title": "MySQL 8.4 Reference Manual — Server Command Options (--bind-address, --port)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/server-options.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — X Plugin Options (--mysqlx-bind-address, --mysqlx-port)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/x-plugin-options-system-variables.html",
+        "date_checked": "2026-12-23"
+      }
+    ],
+    "prev_lesson_slug": "dbms-and-rdbms",
+    "next_lesson_slug": "sql-syntax"
+  }
+}

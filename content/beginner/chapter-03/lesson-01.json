@@ -4,72 +4,143 @@
   "chapter": 3,
   "position": 1,
   "title": "DBMS and RDBMS",
-  "estimated_minutes": 12,
+  "estimated_minutes": 16,
   "runnable_in_playground": false,
-  "status": "published",
+  "status": "draft",
+  "verified_on_mysql_8_4": false,
   "sections": {
-    "overview": "A DBMS manages databases; an RDBMS manages relational databases built around tables, keys, and SQL. This lesson places MySQL 8.4 alongside PostgreSQL, SQL Server, and SQLite so you know what is standard SQL and what is dialect-specific.",
+    "simple_explanation": "A DBMS is any software that manages stored data. An RDBMS is a specialized type of DBMS that stores data in structured tables linked by keys and uses SQL to query it — like MySQL 8.4.",
+    "overview": "This lesson contrasts general DBMS software with relational database management systems (RDBMS), explains where MySQL 8.4 fits alongside PostgreSQL, SQL Server, Oracle, and SQLite, and highlights why SQL dialects differ slightly.",
     "learning_objectives": [
       "Explain the difference between a DBMS and an RDBMS.",
-      "Identify major relational database engines used in industry.",
-      "Recognize why SQL dialects differ slightly across vendors."
+      "Compare major relational engines used in production.",
+      "Recognize ANSI SQL core syntax vs. MySQL-specific conventions."
     ],
     "prerequisites": [
       "Database Fundamentals (Chapter 2)."
     ],
-    "core_concepts": [
+    "detailed_theory": [
       {
         "heading": "DBMS vs. RDBMS",
-        "body": "DBMS (Database Management System) is the broad category of software that stores and retrieves data. An RDBMS (Relational DBMS) specifically enforces the relational model with tables, typed columns, and referential integrity."
+        "body": "A DBMS (Database Management System) manages storage, access, and retrieval of data in general — including older hierarchical/network stores and modern document or key-value stores. An RDBMS (Relational DBMS) enforces the relational model: tables with typed columns, keys, referential integrity, and ACID transactions."
       },
       {
-        "heading": "MySQL Among Relational Engines",
-        "body": "MySQL is widely deployed for web applications, SaaS platforms, and content systems. Other major RDBMS engines include PostgreSQL, Oracle Database, Microsoft SQL Server, and embedded SQLite."
+        "heading": "Major Relational Engines",
+        "body": "MySQL 8.4 LTS is widely used for web apps, e-commerce, and SaaS backends. PostgreSQL excels at standards compliance and complex analytics. SQL Server integrates deeply with Microsoft stacks, Oracle targets large enterprises, and SQLite embeds cleanly inside desktop and mobile apps."
       },
       {
-        "heading": "SQL Standards and Dialects",
-        "body": "Core queries like SELECT, WHERE, JOIN, and GROUP BY follow the ANSI SQL standard. Vendors add extensions for identifiers, pagination, JSON, and procedural code."
+        "heading": "Why SQL Dialects Differ",
+        "body": "While ANSI SQL defines core keywords (SELECT, WHERE, JOIN, GROUP BY), vendors implement different identifier quotes, pagination clauses, date functions, and procedural languages. Always check version-specific documentation for your target engine."
+      },
+      {
+        "heading": "Why MySQL 8.4 LTS",
+        "body": "MySQL 8.4 is the Long-Term Support release replacing 8.0 for new production systems, defaulting to InnoDB, utf8mb4, strict SQL mode, and modern features like CTEs and window functions."
       }
     ],
-    "syntax": "-- MySQL uses backticks for quoted identifiers\nSELECT `id`, `title`\nFROM `lessons`\nLIMIT 5;",
+    "core_concepts": [
+      {
+        "heading": "Relational Model",
+        "body": "Organizes data into tables linked by keys rather than nested ad-hoc documents or file paths."
+      },
+      {
+        "heading": "ANSI SQL vs. Dialects",
+        "body": "Core concepts transfer across RDBMS engines; quoting rules and helper functions vary slightly."
+      },
+      {
+        "heading": "InnoDB Default Engine",
+        "body": "MySQL 8.4 uses InnoDB by default for transactions, foreign keys, and row-level locking."
+      }
+    ],
+    "syntax": "-- MySQL uses backticks for quoted identifiers\nSELECT `id`, `title`\nFROM `courses`;",
+    "syntax_breakdown": [
+      { "part": "`id`, `title`", "explanation": "Backticks quote column or table names in MySQL (unlike double quotes in standard ANSI/PostgreSQL)." },
+      { "part": "VERSION()", "explanation": "MySQL built-in function returning the running server version string." }
+    ],
     "worked_examples": [
       {
-        "title": "Checking your MySQL server version",
+        "title": "Check the running MySQL server version",
         "sql": "SELECT VERSION();",
-        "output": "8.4.x",
-        "explanation": "All SQL MASTERY sandboxes target MySQL 8.4 LTS so your queries match modern production defaults."
+        "output": "",
+        "explanation": "Confirms you are connected to a MySQL 8.4.x server."
+      },
+      {
+        "title": "Inspect the default storage engine",
+        "sql": "SELECT @@default_storage_engine;",
+        "output": "",
+        "explanation": "In MySQL 8.4 the default engine is InnoDB, which supports foreign keys and ACID transactions."
+      },
+      {
+        "title": "Inspect active SQL mode",
+        "sql": "SELECT @@sql_mode;",
+        "output": "",
+        "explanation": "Modern MySQL enables strict rules like ONLY_FULL_GROUP_BY and STRICT_TRANS_TABLES."
+      },
+      {
+        "title": "Use MySQL backtick quoting on identifiers",
+        "sql": "SELECT `code`, `title` FROM `courses`;",
+        "output": "",
+        "explanation": "Backticks safely quote identifiers that collide with reserved words or contain special characters."
+      },
+      {
+        "title": "Check server character set",
+        "sql": "SELECT @@character_set_server;",
+        "output": "",
+        "explanation": "MySQL 8.4 defaults to utf8mb4 for full Unicode (including emoji and multilingual scripts)."
       }
     ],
     "step_by_step_walkthrough": [
-      "Determine whether your project needs relational integrity (most transactional apps do).",
-      "Choose an RDBMS based on ecosystem, operational needs, and team familiarity.",
-      "Learn standard SQL concepts first so skills transfer across databases.",
-      "Check vendor documentation for dialect-specific functions and syntax."
+      "Decide if your data has structured relationships and integrity requirements (choose an RDBMS).",
+      "Confirm the exact RDBMS and major version used by your project (here: MySQL 8.4 LTS).",
+      "Prefer standard ANSI SQL syntax whenever it stays clear and readable.",
+      "Verify storage engine (InnoDB) and SQL mode so behavior matches production."
     ],
     "common_mistakes": [
-      "Assuming MySQL backtick quoting works identically in PostgreSQL or SQL Server.",
-      "Treating non-relational stores as a drop-in replacement for strongly linked data.",
-      "Ignoring server version differences (such as MySQL 5.7 vs. 8.4)."
+      {
+        "mistake": "Assuming MySQL backtick quoting works in PostgreSQL or SQL Server.",
+        "correction": "Remember PostgreSQL uses double quotes and SQL Server uses square brackets.",
+        "why": "Identifier quoting is one of the most common dialect mismatches."
+      },
+      {
+        "mistake": "Ignoring server version differences (e.g. MySQL 5.7 vs. 8.4).",
+        "correction": "Always inspect SELECT VERSION() before relying on modern features or default modes.",
+        "why": "CTEs, window functions, and authentication plugins changed significantly between 5.7 and 8.x."
+      },
+      {
+        "mistake": "Claiming non-relational databases are always faster than RDBMS.",
+        "correction": "Match the engine to the access pattern and integrity requirements.",
+        "why": "Well-indexed RDBMS tables are extremely fast and eliminate manual integrity bugs."
+      }
     ],
     "best_practices": [
-      "Prefer standard ANSI SQL when multiple ways exist to write a query.",
-      "Always verify your target database version before using newer features.",
-      "Separate application metadata cleanly from practice environments when needed."
+      "Prefer ANSI-standard SQL where possible so your skills transfer cleanly.",
+      "Keep transactional tables on InnoDB for foreign keys and crash safety.",
+      "Use utf8mb4 character encoding everywhere."
     ],
     "real_world_use_cases": [
-      "Choosing MySQL 8.4 for high-read web services and e-commerce backends.",
-      "Using PostgreSQL for complex analytical queries and strict standards compliance.",
-      "Using SQLite for lightweight local mobile or desktop app storage."
+      "Web and SaaS applications backed by MySQL 8.4.",
+      "Dual-database architectures using PostgreSQL for app metadata and MySQL for domain workloads.",
+      "Embedded SQLite storage inside desktop or mobile software."
     ],
     "practice_exercises": [
-      "Compare two differences between MySQL and PostgreSQL syntax.",
-      "Explain why knowing ANSI SQL helps when switching database engines."
+      "List two syntax differences between MySQL and PostgreSQL.",
+      "Explain why InnoDB matters when working with foreign keys."
+    ],
+    "interview_points": [
+      {
+        "question": "Every RDBMS is a DBMS, true or false?",
+        "answer": "True — RDBMS is a subset of DBMS that implements the relational model using tables, keys, and referential integrity."
+      },
+      {
+        "question": "Which storage engine should you use for transactional MySQL tables and why?",
+        "answer": "InnoDB, because it supports ACID transactions, row-level locking, foreign keys, and crash recovery."
+      }
     ],
     "key_takeaways": [
-      "Every RDBMS is a DBMS, but not every DBMS is relational.",
-      "MySQL 8.4 is a mature, widely used LTS RDBMS.",
-      "Core SQL transfers across engines; watch for small dialect differences."
+      "Every RDBMS is a DBMS; not every DBMS is relational.",
+      "MySQL 8.4 LTS defaults to InnoDB, utf8mb4, and strict SQL mode.",
+      "Core SQL transfers across engines; check quoting and helper functions per dialect."
     ],
+    "summary": "Understanding DBMS vs. RDBMS clarifies why MySQL 8.4 enforces tables, keys, and InnoDB transactions — and equips you to navigate minor dialect differences when switching between database systems.",
     "quick_quiz": [
       {
         "question": "Which identifier quoting character is specific to MySQL (by default)?",
@@ -79,12 +150,30 @@
           "Single quotes 'name'"
         ],
         "correct_index": 1,
-        "explanation": "MySQL uses backticks (`) for identifiers by default; single quotes are for string literals."
+        "explanation": "MySQL uses backticks (`) for identifiers by default; single quotes delimit string literals."
       }
     ],
     "further_reading": [
-      "Next chapter: Installing MySQL locally (Windows, macOS, Linux, and client tools)."
+      "Next lesson: Installing MySQL 8.4 (server, client tools, ports, and safe setup)."
     ],
-    "next_lesson_slug": null
+    "sources": [
+      {
+        "title": "MySQL 8.4 Reference Manual — The InnoDB Storage Engine (Default Engine)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-storage-engine.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — Server SQL Modes",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/sql-mode.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — Schema Object Names (Identifiers)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/identifiers.html",
+        "date_checked": "2026-12-23"
+      }
+    ],
+    "prev_lesson_slug": "database-fundamentals",
+    "next_lesson_slug": "installing-mysql"
   }
 }

@@ -1,0 +1,183 @@
+{
+  "slug": "sql-syntax",
+  "level": 1,
+  "chapter": 5,
+  "position": 1,
+  "title": "SQL Syntax",
+  "estimated_minutes": 20,
+  "runnable_in_playground": false,
+  "status": "draft",
+  "verified_on_mysql_8_4": false,
+  "sections": {
+    "simple_explanation": "SQL reads almost like structured English instructions. Each statement ends with a semicolon (;), keywords are written in UPPERCASE by convention, text sits inside single quotes ('...'), and comments let you leave notes the server ignores.",
+    "overview": "This lesson covers core MySQL 8.4 syntax rules: statements and terminators, case sensitivity, identifier quoting with backticks, string literals and escaping, the three comment styles, and the five SQL sublanguages (DDL, DML, DQL, DCL, TCL).",
+    "learning_objectives": [
+      "Write valid MySQL statements terminated with semicolons.",
+      "Distinguish keywords, identifiers (backticks), and string literals (single quotes).",
+      "Use all three MySQL comment styles safely.",
+      "Classify commands into DDL, DML, DQL, DCL, and TCL."
+    ],
+    "prerequisites": [
+      "DBMS and RDBMS (Chapter 3)."
+    ],
+    "detailed_theory": [
+      {
+        "heading": "Statements, Whitespace, and Semicolons",
+        "body": "SQL statements can span multiple lines and ignore extra spaces or indentation. Every statement ends with a semicolon (;). Keywords like SELECT and FROM are case-insensitive in MySQL, though UPPERCASE improves readability."
+      },
+      {
+        "heading": "Identifiers vs. String Literals",
+        "body": "Identifiers name databases, tables, and columns; wrap them in backticks (`order`, `select`) when needed. String literals represent text values and belong in single quotes ('Chennai'). Double quotes also work as strings in default MySQL mode, but single quotes are portable ANSI SQL. Escape a literal single quote by doubling it ('it''s')."
+      },
+      {
+        "heading": "Three Comment Styles in MySQL",
+        "body": "MySQL supports -- followed by at least one space (line comment), # (MySQL line comment), and /* ... */ (multi-line block comment). Note that -- without a trailing space is invalid in MySQL!"
+      },
+      {
+        "heading": "The Five SQL Sublanguages",
+        "body": "DDL (Data Definition Language): CREATE, ALTER, DROP, TRUNCATE. DML (Data Manipulation Language): INSERT, UPDATE, DELETE. DQL (Data Query Language): SELECT. DCL (Data Control Language): GRANT, REVOKE. TCL (Transaction Control Language): COMMIT, ROLLBACK, SAVEPOINT."
+      }
+    ],
+    "core_concepts": [
+      {
+        "heading": "Quotes Matter",
+        "body": "Single quotes ('text') for string values; backticks (`name`) for table/column identifiers."
+      },
+      {
+        "heading": "Comment Rules",
+        "body": "Always put a space after -- in MySQL (-- note), or use # or /* ... */."
+      },
+      {
+        "heading": "Sublanguage Map",
+        "body": "Knowing DDL/DML/DQL/DCL/TCL helps you predict auto-commit behavior and permissions."
+      }
+    ],
+    "syntax": "-- Single-line comment (note the space after --)\n# Hash single-line comment\n/* Multi-line\n   block comment */\nSELECT 'Hello, MySQL 8.4!' AS `greeting`;",
+    "syntax_breakdown": [
+      { "part": "-- ", "explanation": "Line comment; MySQL strictly requires whitespace or control character after the two hyphens." },
+      { "part": "'Hello, MySQL 8.4!'", "explanation": "String literal wrapped in ANSI-standard single quotes." },
+      { "part": "AS `greeting`", "explanation": "Assigns a column alias; backticks safely quote the identifier." },
+      { "part": ";", "explanation": "Marks the end of the SQL statement." }
+    ],
+    "worked_examples": [
+      {
+        "title": "Evaluating simple literals and column aliases",
+        "sql": "SELECT 'SQL MASTERY' AS `platform`, 8.4 AS `mysql_version`;",
+        "output": "",
+        "explanation": "Single quotes create text values; backticks quote aliases cleanly."
+      },
+      {
+        "title": "Using single quotes with escaped apostrophe",
+        "sql": "SELECT 'It''s MySQL 8.4' AS `message`;",
+        "output": "",
+        "explanation": "Doubling a single quote inside a string literal produces a literal apostrophe."
+      },
+      {
+        "title": "Using all three MySQL comment styles",
+        "sql": "-- Standard line comment\n# Hash line comment\n/* Block comment */\nSELECT 10 + 5 AS `total`;",
+        "output": "",
+        "explanation": "MySQL ignores all three comment styles and returns only the expression result."
+      },
+      {
+        "title": "Quoting a reserved keyword safely as an alias",
+        "sql": "SELECT 'completed' AS `order`;",
+        "output": "",
+        "explanation": "order is a reserved SQL keyword; wrapping it in backticks prevents a syntax error."
+      },
+      {
+        "title": "Selecting literal calculations across multiple lines",
+        "sql": "SELECT\n  20 * 2 AS `double_value`,\n  100 - 25 AS `remaining`;",
+        "output": "",
+        "explanation": "Whitespace and newlines do not change SQL meaning, so formatting stays clean and readable."
+      }
+    ],
+    "step_by_step_walkthrough": [
+      "Start with the command keyword in UPPERCASE (e.g. SELECT).",
+      "Put text values in single quotes ('...') and reserved identifiers in backticks (`...`).",
+      "Document non-obvious SQL with -- (with a space), #, or /* ... */.",
+      "End every complete statement with a semicolon (;)."
+    ],
+    "common_mistakes": [
+      {
+        "mistake": "Writing --comment with no space after the hyphens.",
+        "correction": "Always write -- comment with at least one space.",
+        "why": "Unlike PostgreSQL and SQLite, MySQL rejects -- without trailing whitespace as a syntax error."
+      },
+      {
+        "mistake": "Wrapping column names in single quotes: SELECT 'full_name' FROM students;",
+        "correction": "Use bare identifiers or backticks: SELECT `full_name` FROM students;",
+        "why": "Single quotes return the literal word 'full_name' for every row instead of column data."
+      },
+      {
+        "mistake": "Forgetting the semicolon between two statements in a script.",
+        "correction": "Terminate every statement explicitly with ;.",
+        "why": "Without ; MySQL merges the two lines into one invalid statement."
+      }
+    ],
+    "best_practices": [
+      "Write SQL keywords in UPPERCASE and identifiers in lowercase snake_case.",
+      "Always use single quotes for strings so SQL stays portable.",
+      "Avoid naming columns after reserved words like order, group, or select."
+    ],
+    "real_world_use_cases": [
+      "Multi-line SQL files maintained in Git repositories and reviewed in pull requests.",
+      "Commenting complex business rules right above reporting queries.",
+      "Distinguishing DDL schema migrations from DML data updates."
+    ],
+    "practice_exercises": [
+      "Write a valid SELECT returning your name using an escaped apostrophe in a second column.",
+      "Categorize CREATE TABLE, INSERT, SELECT, GRANT, and ROLLBACK into their sublanguages."
+    ],
+    "interview_points": [
+      {
+        "question": "What are the five SQL sublanguages?",
+        "answer": "DDL (structure), DML (row changes), DQL (queries), DCL (permissions), and TCL (transactions)."
+      },
+      {
+        "question": "What is unique about MySQL's -- comment syntax?",
+        "answer": "MySQL requires at least one whitespace or control character immediately after --."
+      }
+    ],
+    "key_takeaways": [
+      "Statements end with ; and ignore formatting whitespace.",
+      "Single quotes are for strings; backticks are for identifiers.",
+      "MySQL requires a space after -- comments.",
+      "DDL, DML, DQL, DCL, and TCL organize every SQL command."
+    ],
+    "summary": "Consistent SQL syntax prevents trivial parse errors and dialect traps. Keep strings in single quotes, identifiers in backticks when needed, spaces after -- comments, and end every statement with a semicolon.",
+    "quick_quiz": [
+      {
+        "question": "Which comment is INVALID in MySQL 8.4?",
+        "options": [
+          "-- valid comment",
+          "--no-space comment",
+          "# hash comment"
+        ],
+        "correct_index": 1,
+        "explanation": "MySQL strictly requires whitespace or a control character immediately after --."
+      }
+    ],
+    "further_reading": [
+      "Next lesson: Data Types (numbers, text, dates, and booleans in MySQL 8.4)."
+    ],
+    "sources": [
+      {
+        "title": "MySQL 8.4 Reference Manual — Comments",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/comments.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — Schema Object Names (Identifiers)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/identifiers.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — String Literals",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/string-literals.html",
+        "date_checked": "2026-12-23"
+      }
+    ],
+    "prev_lesson_slug": "installing-mysql",
+    "next_lesson_slug": "data-types"
+  }
+}

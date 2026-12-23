@@ -4,72 +4,143 @@
   "chapter": 2,
   "position": 1,
   "title": "Database Fundamentals",
-  "estimated_minutes": 15,
+  "estimated_minutes": 20,
   "runnable_in_playground": false,
-  "status": "published",
+  "status": "draft",
+  "verified_on_mysql_8_4": false,
   "sections": {
-    "overview": "Relational databases organize information into tables made of rows and columns. Understanding tables, primary keys, foreign keys, and schemas lets you read any real-world database design confidently.",
+    "simple_explanation": "A relational database stores information in connected tables — like neatly linked spreadsheets where every row has a unique ID tag (primary key) and links point to matching IDs in other tables (foreign keys).",
+    "overview": "Relational databases organize information into tables made of rows and columns. Understanding tables, primary keys, foreign keys, UNIQUE/NOT NULL rules, and schemas lets you read any real-world database design accurately.",
     "learning_objectives": [
-      "Define tables, rows, columns, and schemas.",
-      "Explain the role of a primary key in uniquely identifying a row.",
-      "Recognize how foreign keys connect related tables."
+      "Identify tables, rows, columns, attributes, and schemas.",
+      "Explain why every table needs a primary key and what makes a valid one.",
+      "Trace foreign key relationships across school-v1 and shop-v1."
     ],
     "prerequisites": [
       "Introduction to Databases (Chapter 1)."
     ],
-    "core_concepts": [
+    "detailed_theory": [
       {
-        "heading": "Tables, Rows, and Columns",
-        "body": "A table stores one kind of entity (for example, students or courses). Each row is a single record, and each column is an attribute with a specific data type."
+        "heading": "Tables, Rows, Columns, and NULL",
+        "body": "A table (relation) represents one entity type such as students or products. Each row (tuple/record) is one instance of that entity. Each column (attribute/field) holds a single typed value. NULL means a value is missing or unknown — it is NOT zero or an empty string."
       },
       {
-        "heading": "Primary Keys",
-        "body": "A primary key uniquely identifies every row in a table. It must be unique and never NULL—commonly an integer ID or UUID."
+        "heading": "Primary Keys and Unique Keys",
+        "body": "A primary key uniquely identifies each row in a table; it must be UNIQUE and never NULL. A UNIQUE constraint also prevents duplicates (such as student email or product sku), while a table can have only one primary key."
       },
       {
-        "heading": "Foreign Keys and Schemas",
-        "body": "A foreign key stores the primary key of a related row in another table. The complete blueprint of tables, columns, types, and keys is called the schema."
+        "heading": "Foreign Keys and Referential Integrity",
+        "body": "A foreign key column holds values matching the primary key of a parent table. Referential integrity prevents orphan rows — for example, enrollments.student_id must point to a real students.id, and orders.customer_id must point to a real customers.id."
+      },
+      {
+        "heading": "Schemas and Relationships",
+        "body": "The schema is the blueprint defining all tables, columns, data types, and keys. In school-v1, students and courses are linked in a many-to-many relationship via enrollments. In shop-v1, one customer can place many orders (one-to-many)."
       }
     ],
-    "syntax": "CREATE TABLE students (\n  id INT PRIMARY KEY,\n  full_name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) UNIQUE NOT NULL\n);",
+    "core_concepts": [
+      {
+        "heading": "Primary Key (PK)",
+        "body": "Unique, non-NULL row identifier. Never reuse or pick unstable values like full names."
+      },
+      {
+        "heading": "Foreign Key (FK)",
+        "body": "Column linking a child row to a parent row's primary key to maintain referential integrity."
+      },
+      {
+        "heading": "Schema Blueprint",
+        "body": "Defines structure and rules independently of the actual rows currently stored."
+      }
+    ],
+    "syntax": "SHOW TABLES;\nDESCRIBE students;",
+    "syntax_breakdown": [
+      { "part": "SHOW TABLES", "explanation": "Lists every table defined in the currently selected database schema." },
+      { "part": "DESCRIBE students", "explanation": "Displays each column's name, data type, NULL allowance, key role (PRI/UNI/MUL), and default value." }
+    ],
     "worked_examples": [
       {
-        "title": "Reading a two-table relationship",
-        "sql": "CREATE TABLE enrollments (\n  id INT PRIMARY KEY,\n  student_id INT NOT NULL,\n  course_code VARCHAR(20) NOT NULL,\n  FOREIGN KEY (student_id) REFERENCES students(id)\n);",
-        "output": "Table created with referential link to students(id)",
-        "explanation": "Every enrollment must reference an existing student ID, preventing orphan enrollment records."
+        "title": "Inspecting the students schema (school-v1)",
+        "sql": "DESCRIBE students;",
+        "output": "",
+        "explanation": "Shows id as PRI (primary key), email as UNI (unique), and NOT NULL rules on required columns."
+      },
+      {
+        "title": "Inspecting the enrollments schema and nullable grade (school-v1)",
+        "sql": "DESCRIBE enrollments;",
+        "output": "",
+        "explanation": "Shows student_id and course_id as foreign-key-indexed columns (MUL) while grade allows NULL."
+      },
+      {
+        "title": "Viewing rows with missing values (school-v1)",
+        "sql": "SELECT id, student_id, course_id, grade FROM enrollments;",
+        "output": "",
+        "explanation": "Row 5 demonstrates NULL representing an unrecorded grade rather than a zero or blank."
+      },
+      {
+        "title": "Inspecting orders and foreign key column (shop-v1)",
+        "sql": "DESCRIBE orders;",
+        "output": "",
+        "explanation": "customer_id links each order back to a row in customers."
+      },
+      {
+        "title": "Viewing order line items referencing orders and products (shop-v1)",
+        "sql": "SELECT id, order_id, product_id, quantity, unit_price FROM order_items;",
+        "output": "",
+        "explanation": "order_items acts as a child table connecting each order to the products purchased."
       }
     ],
     "step_by_step_walkthrough": [
-      "Start by listing each table name in your schema.",
-      "For each table, identify the primary key column.",
-      "Inspect column data types and constraints (such as NOT NULL or UNIQUE).",
-      "Trace foreign keys to understand how tables relate to one another."
+      "List tables in the schema to identify the entities.",
+      "Inspect each table's columns, types, and nullability with DESCRIBE.",
+      "Mark each table's primary key (PRI) and unique business keys (UNI).",
+      "Trace every foreign key from child table to parent table to understand relationships."
     ],
     "common_mistakes": [
-      "Using a person's name as a primary key (two people can share the same name).",
-      "Storing multiple values in one comma-separated column instead of using a child table.",
-      "Forgetting to mark required columns as NOT NULL."
+      {
+        "mistake": "Using a person's full name as a primary key.",
+        "correction": "Use a dedicated unique ID (such as id INT PRIMARY KEY).",
+        "why": "Two different people can share the same name, and people legally change their names."
+      },
+      {
+        "mistake": "Treating NULL as equal to '' (empty string) or 0.",
+        "correction": "Recognize NULL as unknown/missing data; store 0 only when the actual measured value is zero.",
+        "why": "Confusing 'missing grade' with 'grade 0' corrupts averages and reporting."
+      },
+      {
+        "mistake": "Putting multiple course IDs in a single comma-separated column.",
+        "correction": "Create a separate child table such as enrollments with one row per student-course pair.",
+        "why": "Comma-separated lists break foreign key enforcement and make searching slow and error-prone."
+      }
     ],
     "best_practices": [
-      "Use consistent naming conventions (e.g. snake_case table and column names).",
-      "Keep every column focused on a single value.",
-      "Give every table an explicit primary key."
+      "Give every table an explicit primary key.",
+      "Use consistent snake_case names across tables and columns.",
+      "Mark required columns NOT NULL and business identifiers like email or sku UNIQUE."
     ],
     "real_world_use_cases": [
-      "Linking users to orders in a retail database.",
-      "Connecting employees to departments in an HR system.",
-      "Mapping students to course enrollments in a university portal."
+      "University enrollments linking students and courses (school-v1).",
+      "Retail order headers and order line items (shop-v1).",
+      "HR databases linking employees to departments and managers."
     ],
     "practice_exercises": [
-      "Sketch columns and a primary key for a products table.",
-      "Explain why order_items needs a foreign key pointing to orders."
+      "Identify all primary keys, unique keys, and foreign keys across the 4 tables in shop-v1.",
+      "Explain why order_items stores unit_price even though products also has unit_price."
+    ],
+    "interview_points": [
+      {
+        "question": "What is the difference between a primary key and a unique key?",
+        "answer": "A table can have only one primary key and it never allows NULL. A table can have multiple unique keys, and MySQL allows multiple NULLs in a UNIQUE column."
+      },
+      {
+        "question": "What does referential integrity mean?",
+        "answer": "Every non-NULL foreign key value in a child table must match an existing key value in its parent table."
+      }
     ],
     "key_takeaways": [
-      "Tables hold entities; rows are records; columns are typed attributes.",
-      "Primary keys uniquely identify rows; foreign keys link tables safely.",
-      "A schema documents the structure and rules of a database."
+      "Tables store entities; rows are records; columns are typed attributes.",
+      "NULL means unknown or missing — distinct from zero or empty text.",
+      "Primary keys identify rows uniquely; foreign keys enforce valid links between tables."
     ],
+    "summary": "Reading schemas accurately means spotting each table's columns, primary key, unique constraints, nullability, and foreign keys. Mastering these building blocks prepares you to work fluently with every dataset in SQL MASTERY.",
     "quick_quiz": [
       {
         "question": "Which rule MUST hold for every primary key value?",
@@ -85,6 +156,14 @@
     "further_reading": [
       "Next lesson: DBMS and RDBMS (differences, relational model, and SQL dialects)."
     ],
+    "sources": [
+      {
+        "title": "MySQL 8.4 Reference Manual (Overview)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/",
+        "date_checked": "2026-12-23"
+      }
+    ],
+    "prev_lesson_slug": "introduction-to-databases",
     "next_lesson_slug": "dbms-and-rdbms"
   }
 }

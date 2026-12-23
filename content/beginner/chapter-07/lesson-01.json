@@ -1,0 +1,190 @@
+{
+  "slug": "database-management",
+  "level": 1,
+  "chapter": 7,
+  "position": 1,
+  "title": "Database Management",
+  "estimated_minutes": 18,
+  "runnable_in_playground": false,
+  "status": "draft",
+  "verified_on_mysql_8_4": false,
+  "sections": {
+    "simple_explanation": "Before you create tables, you need a database (schema) to hold them. MySQL uses CREATE DATABASE to make one, USE to switch into it, SHOW DATABASES to list them, and DROP DATABASE to permanently delete one.",
+    "overview": "This lesson teaches database-level lifecycle commands in MySQL 8.4: creating databases safely with IF NOT EXISTS, setting utf8mb4 character set and collation, inspecting databases and active selection, and dropping databases safely.",
+    "learning_objectives": [
+      "Create databases with explicit utf8mb4 character set and collation.",
+      "Use IF NOT EXISTS and IF EXISTS to write repeatable scripts.",
+      "List databases with SHOW DATABASES and inspect the active one with SELECT DATABASE().",
+      "Drop a database safely and understand that DROP DATABASE is permanent and auto-committed."
+    ],
+    "prerequisites": [
+      "SQL Syntax (Chapter 5)."
+    ],
+    "detailed_theory": [
+      {
+        "heading": "Databases and Schemas in MySQL",
+        "body": "In MySQL, DATABASE and SCHEMA are synonyms. A database is the namespace containing tables, views, procedures, and triggers. System databases (mysql, information_schema, performance_schema, sys) belong to MySQL itself — never drop or edit them."
+      },
+      {
+        "heading": "Creating Databases Safely",
+        "body": "CREATE DATABASE name creates a new empty database. Adding IF NOT EXISTS prevents an error when re-running setup scripts. Specify CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci explicitly for predictable Unicode handling."
+      },
+      {
+        "heading": "Selecting and Inspecting Databases",
+        "body": "SHOW DATABASES lists every database visible to your user account. USE db_name switches the active default database for the current session. SELECT DATABASE() returns the currently selected database name, or NULL if none is selected. SHOW CREATE DATABASE db_name displays the exact DDL used to create it."
+      },
+      {
+        "heading": "Dropping Databases (Destructive!)",
+        "body": "DROP DATABASE db_name permanently deletes the database and every table and row inside it. DDL statements auto-commit in MySQL, so ROLLBACK cannot undo DROP DATABASE. Always verify with SELECT DATABASE() and add IF EXISTS in cleanup scripts."
+      }
+    ],
+    "core_concepts": [
+      {
+        "heading": "DATABASE == SCHEMA",
+        "body": "In MySQL these two keywords are completely interchangeable."
+      },
+      {
+        "heading": "Idempotent Scripts",
+        "body": "IF NOT EXISTS and IF EXISTS keep setup/teardown scripts safe to re-run."
+      },
+      {
+        "heading": "Irreversible Drop",
+        "body": "DROP DATABASE auto-commits and deletes all tables inside — never touch system databases."
+      }
+    ],
+    "syntax": "CREATE DATABASE IF NOT EXISTS library_practice\n  CHARACTER SET utf8mb4\n  COLLATE utf8mb4_0900_ai_ci;\nUSE library_practice;\nSELECT DATABASE();\nDROP DATABASE IF EXISTS library_practice;",
+    "syntax_breakdown": [
+      { "part": "CREATE DATABASE IF NOT EXISTS", "explanation": "Creates the database only if it does not already exist." },
+      { "part": "CHARACTER SET utf8mb4", "explanation": "Enables full 4-byte Unicode encoding." },
+      { "part": "COLLATE utf8mb4_0900_ai_ci", "explanation": "Sets MySQL 8.4 default accent-insensitive, case-insensitive sorting/comparison." },
+      { "part": "USE library_practice", "explanation": "Sets the active database context for subsequent statements in this session." },
+      { "part": "DROP DATABASE IF EXISTS", "explanation": "Permanently removes the database if present without throwing an error if missing." }
+    ],
+    "worked_examples": [
+      {
+        "title": "Create a practice database with utf8mb4",
+        "sql": "CREATE DATABASE IF NOT EXISTS library_practice CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;",
+        "output": "",
+        "explanation": "Creates library_practice safely with MySQL 8.4's recommended Unicode defaults."
+      },
+      {
+        "title": "Switch into the database and verify active selection",
+        "sql": "USE library_practice;\nSELECT DATABASE();",
+        "output": "",
+        "explanation": "Confirms your session is pointing at library_practice before creating or querying tables."
+      },
+      {
+        "title": "Inspect exact creation DDL and charset",
+        "sql": "SHOW CREATE DATABASE library_practice;",
+        "output": "",
+        "explanation": "Displays the normalized CREATE DATABASE statement stored by MySQL."
+      },
+      {
+        "title": "Verify database appears in SHOW DATABASES filter",
+        "sql": "SHOW DATABASES LIKE 'library_practice';",
+        "output": "",
+        "explanation": "Lists matching databases without cluttering output with unrelated schemas."
+      },
+      {
+        "title": "Clean up the practice database safely",
+        "sql": "DROP DATABASE IF EXISTS library_practice;",
+        "output": "",
+        "explanation": "Removes the temporary database cleanly; running it again succeeds with a warning instead of an error."
+      }
+    ],
+    "step_by_step_walkthrough": [
+      "Always inspect existing databases with SHOW DATABASES first.",
+      "Create your database with IF NOT EXISTS, CHARACTER SET utf8mb4, and COLLATE utf8mb4_0900_ai_ci.",
+      "Switch context with USE and double-check with SELECT DATABASE().",
+      "Verify charset/collation with SHOW CREATE DATABASE.",
+      "When tearing down a temporary database, double-check the exact name before running DROP DATABASE IF EXISTS."
+    ],
+    "common_mistakes": [
+      {
+        "mistake": "Assuming DROP DATABASE can be undone with ROLLBACK.",
+        "correction": "Take a backup before dropping any non-temporary database.",
+        "why": "DROP DATABASE is DDL and auto-commits immediately in MySQL."
+      },
+      {
+        "mistake": "Using legacy utf8 (utf8mb3) instead of utf8mb4.",
+        "correction": "Always specify utf8mb4.",
+        "why": "MySQL's legacy utf8 only supports up to 3 bytes and rejects emoji and many rare characters."
+      },
+      {
+        "mistake": "Dropping or altering system databases (mysql, information_schema, performance_schema, sys).",
+        "correction": "Create your own dedicated databases for applications and practice.",
+        "why": "Modifying system databases can break MySQL server startup and authentication."
+      }
+    ],
+    "best_practices": [
+      "Use lowercase snake_case names for databases (e.g. school_v1, library_practice).",
+      "Always pass IF NOT EXISTS / IF EXISTS in repeatable setup scripts.",
+      "Use SELECT DATABASE() before running destructive commands."
+    ],
+    "real_world_use_cases": [
+      "Provisioning separate databases for dev, staging, and automated test runs.",
+      "Confirming utf8mb4 encoding across internationalized web applications.",
+      "Resetting a disposable local practice schema cleanly."
+    ],
+    "practice_exercises": [
+      "Create a database named notes_app with utf8mb4, verify it via SHOW CREATE DATABASE, select it, and drop it cleanly.",
+      "Check what SELECT DATABASE() returns right after opening a fresh MySQL session."
+    ],
+    "interview_points": [
+      {
+        "question": "What is the difference between DATABASE and SCHEMA in MySQL?",
+        "answer": "None — in MySQL they are exact synonyms."
+      },
+      {
+        "question": "Why should you prefer utf8mb4 over utf8 in MySQL?",
+        "answer": "utf8 in MySQL was an alias for utf8mb3 (max 3 bytes/char), which cannot store 4-byte Unicode characters like emoji; utf8mb4 supports the full Unicode standard."
+      }
+    ],
+    "key_takeaways": [
+      "DATABASE and SCHEMA are synonymous in MySQL.",
+      "Always use utf8mb4 with utf8mb4_0900_ai_ci.",
+      "Use IF NOT EXISTS / IF EXISTS for repeatable scripts.",
+      "DROP DATABASE is permanent and cannot be rolled back."
+    ],
+    "summary": "You can now create, inspect, select, and safely remove databases in MySQL 8.4 — completing Level 1 (SQL Foundations). Level 2 moves into creating and modifying tables inside a database (DDL).",
+    "quick_quiz": [
+      {
+        "question": "Which function returns the name of the currently selected database in MySQL?",
+        "options": [
+          "CURRENT_SCHEMA()",
+          "DATABASE()",
+          "SHOW_DB()"
+        ],
+        "correct_index": 1,
+        "explanation": "SELECT DATABASE() returns the active default database name, or NULL if none is selected."
+      }
+    ],
+    "further_reading": [
+      "Level 1 complete! Next up in Level 2: CREATE TABLE and schema constraints."
+    ],
+    "sources": [
+      {
+        "title": "MySQL 8.4 Reference Manual — CREATE DATABASE Statement",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/create-database.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — USE Statement",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/use.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — SHOW DATABASES Statement",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/show-databases.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — SHOW CREATE DATABASE Statement",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/show-create-database.html",
+        "date_checked": "2026-12-23"
+      }
+    ],
+    "prev_lesson_slug": "data-types",
+    "next_lesson_slug": null
+  }
+}

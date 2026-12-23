@@ -1,0 +1,201 @@
+{
+  "slug": "data-types",
+  "level": 1,
+  "chapter": 6,
+  "position": 1,
+  "title": "Data Types",
+  "estimated_minutes": 24,
+  "runnable_in_playground": false,
+  "status": "draft",
+  "verified_on_mysql_8_4": false,
+  "sections": {
+    "simple_explanation": "A column's data type tells MySQL what kind of value fits inside it — whole numbers, exact money decimals, short or long text, calendar dates, timestamps, or true/false flags. Picking the right type saves space and prevents bad data.",
+    "overview": "This lesson explains MySQL 8.4 core data types across four families: numeric (TINYINT, INT, BIGINT, DECIMAL, DOUBLE), string (CHAR, VARCHAR, TEXT), temporal (DATE, TIME, DATETIME, TIMESTAMP), and boolean (BOOL/TINYINT(1)).",
+    "learning_objectives": [
+      "Choose between INT, BIGINT, DECIMAL, and DOUBLE for numeric data.",
+      "Explain why DECIMAL is mandatory for money instead of FLOAT/DOUBLE.",
+      "Choose between CHAR, VARCHAR, and TEXT for strings.",
+      "Distinguish DATE, DATETIME, and TIMESTAMP (UTC conversion and range)."
+    ],
+    "prerequisites": [
+      "SQL Syntax (Chapter 5)."
+    ],
+    "detailed_theory": [
+      {
+        "heading": "Integer Types",
+        "body": "TINYINT (1 byte, -128..127 signed, 0..255 unsigned), SMALLINT (2 bytes), INT (4 bytes, ~±2.1B signed), and BIGINT (8 bytes). Use UNSIGNED for values that can never be negative, such as age or quantity."
+      },
+      {
+        "heading": "Exact Decimal vs. Floating Point",
+        "body": "DECIMAL(M, D) stores exact base-10 numbers (M total digits, D digits after the decimal point) — mandatory for currency like DECIMAL(10, 2). FLOAT and DOUBLE use binary floating-point approximation, where 0.1 + 0.2 does not equal exact 0.3!"
+      },
+      {
+        "heading": "Character & Text Types",
+        "body": "CHAR(N) is fixed-length (good for constant codes like country codes 'IN'). VARCHAR(N) stores variable-length text up to N characters (names, emails). TEXT stores large free-form bodies such as articles or descriptions and cannot have a simple default value in older modes."
+      },
+      {
+        "heading": "Temporal & Boolean Types",
+        "body": "DATE stores 'YYYY-MM-DD'. TIME stores 'HH:MM:SS'. DATETIME stores literal date+time with no timezone conversion (1000-01-01 to 9999-12-31). TIMESTAMP converts to UTC on write and back to session timezone on read (1970-01-01 to 2038-01-19). BOOLEAN/BOOL is an alias for TINYINT(1), where TRUE = 1 and FALSE = 0."
+      }
+    ],
+    "core_concepts": [
+      {
+        "heading": "Exact Money",
+        "body": "Always store currency in DECIMAL(M, D), never FLOAT or DOUBLE."
+      },
+      {
+        "heading": "CHAR vs. VARCHAR",
+        "body": "CHAR for fixed codes; VARCHAR for variable strings; TEXT for large bodies."
+      },
+      {
+        "heading": "DATETIME vs. TIMESTAMP",
+        "body": "DATETIME stores wall-clock time; TIMESTAMP converts via UTC and has the 2038 range limit."
+      }
+    ],
+    "syntax": "SELECT\n  CAST('19.99' AS DECIMAL(10, 2)) AS price,\n  CAST('2026-12-23' AS DATE) AS lesson_date,\n  TRUE AS is_active;",
+    "syntax_breakdown": [
+      { "part": "DECIMAL(10, 2)", "explanation": "Up to 10 total digits with 2 exact fractional digits (max 99999999.99)." },
+      { "part": "CAST(expr AS type)", "explanation": "Explicitly converts a literal or expression into a target MySQL data type." },
+      { "part": "TRUE", "explanation": "MySQL boolean literal evaluating to 1 (FALSE evaluates to 0)." }
+    ],
+    "worked_examples": [
+      {
+        "title": "Exact DECIMAL arithmetic vs. floating-point drift",
+        "sql": "SELECT (0.1 + 0.2) = 0.3 AS decimal_equal, (0.1e0 + 0.2e0) = 0.3e0 AS double_equal;",
+        "output": "",
+        "explanation": "Numeric literals without exponent use exact decimal math in MySQL; scientific notation uses IEEE 754 floating-point."
+      },
+      {
+        "title": "How MySQL represents BOOLEAN literals",
+        "sql": "SELECT TRUE AS t_val, FALSE AS f_val, TRUE = 1 AS matches_one;",
+        "output": "",
+        "explanation": "BOOLEAN is an alias for TINYINT(1); TRUE equals 1 and FALSE equals 0."
+      },
+      {
+        "title": "Casting strings to exact DATE and DECIMAL",
+        "sql": "SELECT CAST('2026-12-23' AS DATE) AS d, CAST('89.50' AS DECIMAL(10, 2)) AS p;",
+        "output": "",
+        "explanation": "ISO format YYYY-MM-DD is unambiguous across locales."
+      },
+      {
+        "title": "Measuring VARCHAR vs. byte length with Unicode",
+        "sql": "SELECT CHAR_LENGTH('SQL') AS ascii_chars, LENGTH('SQL') AS ascii_bytes, CHAR_LENGTH('₹') AS rupee_chars, LENGTH('₹') AS rupee_bytes;",
+        "output": "",
+        "explanation": "Under utf8mb4, a single Unicode symbol like ₹ takes 1 character but 3 bytes."
+      },
+      {
+        "title": "Checking date and datetime literals",
+        "sql": "SELECT CAST('2026-12-23 14:30:00' AS DATETIME) AS dt, CAST('14:30:00' AS TIME) AS tm;",
+        "output": "",
+        "explanation": "DATETIME preserves exact date and time components without timezone shifting."
+      }
+    ],
+    "step_by_step_walkthrough": [
+      "Identify whether the column represents a number, text, date/time, or yes/no flag.",
+      "For numbers needing exact decimals (currency, rates), pick DECIMAL(M, D).",
+      "For whole numbers, pick the smallest INT family that safely covers future growth.",
+      "For text, pick CHAR for fixed codes, VARCHAR for typical fields, and TEXT for long prose.",
+      "For dates/times, pick DATE when time is irrelevant, DATETIME for exact wall-clock events, and TIMESTAMP when UTC conversion within 1970–2038 fits."
+    ],
+    "common_mistakes": [
+      {
+        "mistake": "Using FLOAT or DOUBLE for prices and account balances.",
+        "correction": "Use DECIMAL(10, 2) or higher precision DECIMAL(18, 4).",
+        "why": "Binary floating-point math introduces tiny rounding errors that break accounting totals."
+      },
+      {
+        "mistake": "Storing dates as 'DD/MM/YYYY' strings inside VARCHAR.",
+        "correction": "Use the native DATE type with ISO 'YYYY-MM-DD' literals.",
+        "why": "String dates break sorting, validation, and date arithmetic."
+      },
+      {
+        "mistake": "Confusing VARCHAR(100) with 100 bytes under utf8mb4.",
+        "correction": "Remember VARCHAR(N) counts characters, while max storage bytes can be up to 4×N.",
+        "why": "Multibyte characters like emoji or Indic scripts consume 3–4 bytes each."
+      }
+    ],
+    "best_practices": [
+      "Use DECIMAL for money, INT/BIGINT for IDs, VARCHAR for names/emails, and DATE/DATETIME for temporal data.",
+      "In shop-v1, unit_price is DECIMAL(10, 2) and signup_date is DATE.",
+      "Remember MySQL 8.4 deprecates display widths like INT(11); write simply INT."
+    ],
+    "real_world_use_cases": [
+      "E-commerce unit_price stored as DECIMAL(10, 2) to prevent penny drift.",
+      "Country ISO codes stored as CHAR(2) ('IN', 'US').",
+      "Event audit logs stored as DATETIME in UTC."
+    ],
+    "practice_exercises": [
+      "Pick optimal MySQL 8.4 data types for: price, quantity, ISO country code, email, birth date, and active flag.",
+      "Explain why 0.1e0 + 0.2e0 != 0.3e0 in binary floating-point."
+    ],
+    "interview_points": [
+      {
+        "question": "Why should money be stored as DECIMAL instead of FLOAT/DOUBLE?",
+        "answer": "DECIMAL uses exact base-10 arithmetic; FLOAT/DOUBLE use approximate binary floating-point representation that causes rounding drift."
+      },
+      {
+        "question": "What is the difference between DATETIME and TIMESTAMP in MySQL?",
+        "answer": "DATETIME covers 1000–9999 with no timezone conversion; TIMESTAMP stores UTC, converts using the session timezone, and covers 1970–2038."
+      },
+      {
+        "question": "How does MySQL implement BOOLEAN?",
+        "answer": "As an alias for TINYINT(1), where FALSE is 0 and TRUE is 1."
+      }
+    ],
+    "key_takeaways": [
+      "Use DECIMAL for exact currency math, never FLOAT/DOUBLE.",
+      "CHAR is fixed-length; VARCHAR is variable-length (character count, not byte count).",
+      "BOOLEAN is TINYINT(1); DATETIME avoids timezone conversion and the 2038 limit."
+    ],
+    "summary": "Choosing accurate MySQL 8.4 data types protects correctness, enables clean sorting and math, and keeps storage compact. Always match exactness (DECIMAL), length (CHAR/VARCHAR/TEXT), and temporal semantics (DATE/DATETIME/TIMESTAMP).",
+    "quick_quiz": [
+      {
+        "question": "Which data type is best for storing product prices in MySQL 8.4?",
+        "options": [
+          "FLOAT",
+          "DECIMAL(10, 2)",
+          "VARCHAR(20)"
+        ],
+        "correct_index": 1,
+        "explanation": "DECIMAL(10, 2) guarantees exact base-10 arithmetic with 2 decimal places."
+      }
+    ],
+    "further_reading": [
+      "Next lesson: Database Management (CREATE, USE, SHOW, and DROP DATABASE)."
+    ],
+    "sources": [
+      {
+        "title": "MySQL 8.4 Reference Manual — Integer Types (Exact Value)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/integer-types.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — Fixed-Point Types (DECIMAL, NUMERIC)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/fixed-point-types.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — Floating-Point Types (FLOAT, DOUBLE)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/floating-point-types.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — Numeric Data Type Syntax (Display Width Deprecation)",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/numeric-type-syntax.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — The CHAR and VARCHAR Types",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/char.html",
+        "date_checked": "2026-12-23"
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual — The DATE, DATETIME, and TIMESTAMP Types",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/datetime.html",
+        "date_checked": "2026-12-23"
+      }
+    ],
+    "prev_lesson_slug": "sql-syntax",
+    "next_lesson_slug": "database-management"
+  }
+}

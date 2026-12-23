@@ -2,42 +2,1170 @@
   "questions": [
     {
       "id": "q-l1-ch1-001",
+      "level": 1,
       "chapter_id": 1,
-      "type": "mcq",
-      "difficulty": "beginner",
-      "prompt": "Why are relational databases preferred over shared spreadsheets for multi-user applications?",
+      "topic_slug": "introduction-to-databases",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Classify each item as raw data or structured information: (a) 'Chennai', (b) 'Student Rohan Verma lives in Hyderabad and enrolled in 2026', (c) 19.99, (d) 'Product BK-001 costs 19.99'.",
       "dataset_id": null,
-      "points": 10,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "(a) Data, (b) Information, (c) Data, (d) Information.",
       "hints": [
-        "Think about what happens when two users edit the same record at the same moment."
+        "Ask whether the item includes context explaining what the value represents."
       ],
-      "options": [
-        "Databases cannot store numeric values.",
-        "Databases enforce integrity rules, concurrency, indexing, and access control.",
-        "Spreadsheets always run faster on millions of rows."
-      ],
-      "grading_rules": {
-        "order_sensitive": false,
-        "check_column_names": false
-      }
+      "solution": "(a) Data — isolated city name.\n(b) Information — combines entity, city, and year with meaning.\n(c) Data — isolated number.\n(d) Information — ties price to a specific product SKU.",
+      "explanation": "Raw facts lack context; placing them into labeled attributes and sentences turns them into usable information."
     },
     {
-      "id": "q-l1-ch2-001",
-      "chapter_id": 2,
-      "type": "sql",
-      "difficulty": "beginner",
-      "prompt": "List every student's full_name from the students table.",
-      "dataset_id": "school-v1",
-      "points": 20,
+      "id": "q-l1-ch1-002",
+      "level": 1,
+      "chapter_id": 1,
+      "topic_slug": "introduction-to-databases",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Give two concrete reasons why a multi-user online store (like shop-v1) should use a database instead of a shared CSV file.",
+      "dataset_id": "shop-v1",
+      "tables_used": ["customers", "orders"],
+      "sample_data": null,
+      "expected_result": "Any two core DBMS advantages: safe concurrent writes, constraint/type enforcement, indexing for fast lookups, access control, or crash recovery.",
       "hints": [
-        "Use SELECT with the full_name column.",
-        "Target the students table with FROM students."
+        "Think about two customers placing an order at the exact same second."
       ],
-      "grading_rules": {
-        "order_sensitive": false,
-        "check_column_names": true,
-        "float_tolerance": 0.000001
-      }
+      "solution": "1. Concurrency control prevents simultaneous order writes from overwriting or corrupting each other.\n2. Data integrity & type enforcement prevent invalid prices, negative quantities, or missing customer links.",
+      "explanation": "Flat files lack transactions, locking, indexes, and automatic schema validation."
+    },
+    {
+      "id": "q-l1-ch1-003",
+      "level": 1,
+      "chapter_id": 1,
+      "topic_slug": "introduction-to-databases",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Classify each shop-v1 scenario as OLTP or OLAP: (a) Recording a new pending order when a customer clicks Buy, (b) Computing quarterly revenue trends across the last 3 years.",
+      "dataset_id": "shop-v1",
+      "tables_used": ["orders", "order_items"],
+      "sample_data": null,
+      "expected_result": "(a) OLTP, (b) OLAP.",
+      "hints": [
+        "OLTP handles small, fast live updates; OLAP aggregates large historical datasets."
+      ],
+      "solution": "(a) OLTP — short, frequent transactional write for a single customer action.\n(b) OLAP — read-heavy analytical scan summarizing years of historical orders.",
+      "explanation": "Matching workload type helps engineers pick indexing, storage, and reporting strategies."
+    },
+    {
+      "id": "q-l1-ch1-004",
+      "level": 1,
+      "chapter_id": 1,
+      "topic_slug": "introduction-to-databases",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "In school-v1, why is storing courses in their own table better than repeating the course title and credits inside every enrollment record?",
+      "dataset_id": "school-v1",
+      "tables_used": ["courses", "enrollments"],
+      "sample_data": "courses: (101, 'CS101', 'Database Systems', 4); enrollments: (1, 1, 101, 'A'), (3, 2, 101, 'B')",
+      "expected_result": "Avoids data duplication and prevents update/insert/delete anomalies when a course title or credit value changes.",
+      "hints": [
+        "Imagine renaming 'Database Systems' to 'Relational Databases' across 10,000 enrollments."
+      ],
+      "solution": "Updating the course title requires changing only one row in courses instead of thousands of duplicated enrollment rows, preventing inconsistent copies.",
+      "explanation": "Separating entities eliminates redundancy and makes updates single-point and reliable."
+    },
+    {
+      "id": "q-l1-ch1-005",
+      "level": 1,
+      "chapter_id": 1,
+      "topic_slug": "introduction-to-databases",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "A small clinic stores patient visits in a single spreadsheet with columns patient_name, visit_date, notes, and fee_text. Identify three concrete failure risks as the clinic grows to 5 receptionists and 50,000 visits.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "Three distinct risks covering concurrency/lost updates, missing access control/privacy, untyped fee_text breaking math, or lack of backup/audit recovery.",
+      "hints": [
+        "Think about privacy laws, concurrent edits, and summing fees stored as text."
+      ],
+      "solution": "1. Lost updates / file corruption when 5 receptionists edit simultaneously.\n2. fee_text allows invalid values ('paid', '$50', 'TBD'), breaking sorting and revenue totals.\n3. No row-level access control, audit log, or atomic backup/recovery for sensitive medical records.",
+      "explanation": "Multi-user growth exposes concurrency, typing, security, and durability weaknesses simultaneously."
+    },
+    {
+      "id": "q-l1-ch1-006",
+      "level": 1,
+      "chapter_id": 1,
+      "topic_slug": "introduction-to-databases",
+      "type": "sql",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Using the preview SELECT pattern from Chapter 1, write a query against shop-v1 that retrieves id, customer_id, and status for pending orders only.",
+      "dataset_id": "shop-v1",
+      "tables_used": ["orders"],
+      "sample_data": "orders(id, customer_id, order_date, status): (1001, 1, '2026-11-01', 'completed'), (1002, 2, '2026-11-05', 'completed'), (1003, 1, '2026-12-02', 'pending')",
+      "expected_result": "",
+      "hints": [
+        "List the three requested columns after SELECT.",
+        "Filter with WHERE status = 'pending'."
+      ],
+      "solution": "SELECT id, customer_id, status FROM orders WHERE status = 'pending';",
+      "explanation": "Selects only the needed columns and filters live OLTP rows matching the exact pending status."
+    },
+
+    {
+      "id": "q-l1-ch2-001",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "In school-v1, list all three table names and state how many columns each table defines.",
+      "dataset_id": "school-v1",
+      "tables_used": ["students", "courses", "enrollments"],
+      "sample_data": null,
+      "expected_result": "students (5 columns), courses (4 columns), enrollments (4 columns).",
+      "hints": [
+        "Count each column inside CREATE TABLE for students, courses, and enrollments."
+      ],
+      "solution": "students: 5 (id, full_name, email, city, enrolled_year).\ncourses: 4 (id, code, title, credits).\nenrollments: 4 (id, student_id, course_id, grade).",
+      "explanation": "Reading table definitions accurately is the first step in understanding any relational schema."
+    },
+    {
+      "id": "q-l1-ch2-002",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Which column is the primary key of the products table in shop-v1, and which other column has a UNIQUE constraint?",
+      "dataset_id": "shop-v1",
+      "tables_used": ["products"],
+      "sample_data": null,
+      "expected_result": "Primary key: id. Unique column: sku.",
+      "hints": [
+        "Inspect the CREATE TABLE products definition in shop-v1.sql."
+      ],
+      "solution": "id is the PRIMARY KEY; sku has a UNIQUE NOT NULL constraint.",
+      "explanation": "A table has one primary key (id) and can enforce uniqueness on additional business keys (sku)."
+    },
+    {
+      "id": "q-l1-ch2-003",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "In school-v1 enrollments row 5 (id=5, student_id=4, course_id=101, grade=NULL), what does NULL mean?",
+      "dataset_id": "school-v1",
+      "tables_used": ["enrollments"],
+      "sample_data": "(5, 4, 101, NULL)",
+      "expected_result": "The grade is unknown or not yet recorded — it is not zero, 'F', or an empty string.",
+      "hints": [
+        "Think about the difference between a missing grade and a failing grade."
+      ],
+      "solution": "NULL means no grade value has been assigned/recorded yet. It represents absence of a value, distinct from 0 or ''.",
+      "explanation": "Treating NULL separately prevents missing values from distorting reports and comparisons."
+    },
+    {
+      "id": "q-l1-ch2-004",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Inspect the structure (columns, types, nullability, and key roles) of the students table in school-v1.",
+      "dataset_id": "school-v1",
+      "tables_used": ["students"],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use DESCRIBE followed by the table name."
+      ],
+      "solution": "DESCRIBE students;",
+      "explanation": "DESCRIBE prints every column definition, including PRI for primary key and UNI for unique keys."
+    },
+    {
+      "id": "q-l1-ch2-005",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Trace every foreign key in shop-v1 by naming the child table, child column, parent table, and parent column.",
+      "dataset_id": "shop-v1",
+      "tables_used": ["customers", "products", "orders", "order_items"],
+      "sample_data": null,
+      "expected_result": "orders.customer_id -> customers.id; order_items.order_id -> orders.id; order_items.product_id -> products.id.",
+      "hints": [
+        "Check orders and order_items for FOREIGN KEY clauses."
+      ],
+      "solution": "1. orders.customer_id -> customers.id\n2. order_items.order_id -> orders.id\n3. order_items.product_id -> products.id",
+      "explanation": "These three links guarantee every order has a valid customer and every line item points to a valid order and product."
+    },
+    {
+      "id": "q-l1-ch2-006",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Why would inserting (id=6, student_id=999, course_id=101, grade='A') into enrollments fail in school-v1?",
+      "dataset_id": "school-v1",
+      "tables_used": ["students", "enrollments"],
+      "sample_data": "students ids present: 1, 2, 3, 4",
+      "expected_result": "Foreign key violation: student_id 999 does not exist in students.id.",
+      "hints": [
+        "Check whether student_id 999 exists in the parent students table."
+      ],
+      "solution": "Referential integrity rejects the row because student_id 999 has no matching row in students(id).",
+      "explanation": "Foreign keys prevent orphan child records from entering the database."
+    },
+    {
+      "id": "q-l1-ch2-007",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "In shop-v1, why do both products and order_items contain a unit_price column?",
+      "dataset_id": "shop-v1",
+      "tables_used": ["products", "order_items"],
+      "sample_data": null,
+      "expected_result": "products.unit_price is the current catalog price; order_items.unit_price snapshots the historical price charged at purchase time.",
+      "hints": [
+        "What happens to past invoices if a keyboard's price changes next month?"
+      ],
+      "solution": "Capturing unit_price in order_items preserves the exact price paid when the order was placed, even if products.unit_price changes later.",
+      "explanation": "Price snapshots are intentional historical data, not accidental duplication."
+    },
+    {
+      "id": "q-l1-ch2-008",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Show all tables currently present in the active database.",
+      "dataset_id": "school-v1",
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use the SHOW command introduced in Chapter 2."
+      ],
+      "solution": "SHOW TABLES;",
+      "explanation": "SHOW TABLES lists every table inside the selected schema."
+    },
+    {
+      "id": "q-l1-ch2-009",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Explain why a student's email column is marked UNIQUE NOT NULL yet id is still chosen as the PRIMARY KEY in school-v1.",
+      "dataset_id": "school-v1",
+      "tables_used": ["students", "enrollments"],
+      "sample_data": null,
+      "expected_result": "Emails can change over time and are wider strings; an integer surrogate id is compact, immutable, and keeps foreign keys small and stable.",
+      "hints": [
+        "Consider what happens when a student changes their email address if enrollments references it."
+      ],
+      "solution": "Using an immutable integer id keeps foreign key references tiny and unaffected when a student updates their email address, while UNIQUE NOT NULL still guarantees no duplicate emails.",
+      "explanation": "Separating the surrogate PK from mutable business keys avoids cascading updates across child tables."
+    },
+    {
+      "id": "q-l1-ch2-010",
+      "level": 1,
+      "chapter_id": 2,
+      "topic_slug": "database-fundamentals",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Identify the relationship cardinality between (a) customers and orders in shop-v1, and (b) students and courses via enrollments in school-v1.",
+      "dataset_id": "school-v1",
+      "tables_used": ["customers", "orders", "students", "courses", "enrollments"],
+      "sample_data": null,
+      "expected_result": "(a) One-to-many (1:N); (b) Many-to-many (M:N) resolved by the enrollments junction table.",
+      "hints": [
+        "Look at how many orders customer 1 has and how many courses student 1 takes."
+      ],
+      "solution": "(a) One customer can have many orders, while each order belongs to exactly one customer (1:N).\n(b) A student can enroll in many courses and a course has many students (M:N), modeled through enrollments.",
+      "explanation": "Relational databases represent M:N links using a child/junction table holding foreign keys to both parent tables."
+    },
+
+    {
+      "id": "q-l1-ch3-001",
+      "level": 1,
+      "chapter_id": 3,
+      "topic_slug": "dbms-and-rdbms",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "State one key difference between a general DBMS and an RDBMS.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "An RDBMS strictly implements the relational model with tables, typed columns, keys, and referential integrity; a general DBMS may use non-relational models.",
+      "hints": [
+        "Think about the 'R' in RDBMS."
+      ],
+      "solution": "A DBMS manages stored data using any model (document, key-value, hierarchical, or relational). An RDBMS specifically manages relational tables linked by primary and foreign keys.",
+      "explanation": "Every RDBMS is a DBMS, but non-relational stores are DBMSs that are not RDBMSs."
+    },
+    {
+      "id": "q-l1-ch3-002",
+      "level": 1,
+      "chapter_id": 3,
+      "topic_slug": "dbms-and-rdbms",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a MySQL query to check the exact version of the running database server.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Call the built-in VERSION() function with SELECT."
+      ],
+      "solution": "SELECT VERSION();",
+      "explanation": "VERSION() returns the server release string (e.g. 8.4.x)."
+    },
+    {
+      "id": "q-l1-ch3-003",
+      "level": 1,
+      "chapter_id": 3,
+      "topic_slug": "dbms-and-rdbms",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a query to inspect MySQL's default storage engine.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Query the system variable @@default_storage_engine."
+      ],
+      "solution": "SELECT @@default_storage_engine;",
+      "explanation": "MySQL 8.4 defaults to InnoDB, which provides ACID transactions and foreign keys."
+    },
+    {
+      "id": "q-l1-ch3-004",
+      "level": 1,
+      "chapter_id": 3,
+      "topic_slug": "dbms-and-rdbms",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Match each identifier-quoting character to its default database engine: backticks (`name`), double quotes (\"name\"), and square brackets ([name]).",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "Backticks -> MySQL; double quotes -> PostgreSQL / ANSI SQL; square brackets -> SQL Server.",
+      "hints": [
+        "Recall which engine uses backticks by default."
+      ],
+      "solution": "`name` -> MySQL\n\"name\" -> PostgreSQL (and ANSI SQL)\n[name] -> Microsoft SQL Server",
+      "explanation": "Identifier quoting is one of the first dialect differences developers notice when switching RDBMS engines."
+    },
+    {
+      "id": "q-l1-ch3-005",
+      "level": 1,
+      "chapter_id": 3,
+      "topic_slug": "dbms-and-rdbms",
+      "type": "sql",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a single MySQL query that inspects both @@sql_mode and @@character_set_server.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Select both system variables separated by a comma."
+      ],
+      "solution": "SELECT @@sql_mode, @@character_set_server;",
+      "explanation": "Verifying SQL mode and server character set prevents surprises around strict validation and Unicode support."
+    },
+    {
+      "id": "q-l1-ch3-006",
+      "level": 1,
+      "chapter_id": 3,
+      "topic_slug": "dbms-and-rdbms",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "A team says: 'Our SQL app uses MySQL 8.4 and PostgreSQL for different services, so we should avoid dialect-specific shortcuts.' Give two practical reasons that supports this policy.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "Portability across engines and lower cognitive load / fewer subtle bugs for engineers working on both services.",
+      "hints": [
+        "Think about team productivity and future migrations."
+      ],
+      "solution": "1. Standard ANSI SQL transfers between MySQL and PostgreSQL with fewer rewrites.\n2. Engineers make fewer quoting/behavior errors when switching between the two services.",
+      "explanation": "Reach for dialect-specific extensions only when they solve a clear problem that standard SQL cannot."
+    },
+
+    {
+      "id": "q-l1-ch4-001",
+      "level": 1,
+      "chapter_id": 4,
+      "topic_slug": "installing-mysql",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "What is the role of mysqld compared to the mysql command-line tool?",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "mysqld is the database server process; mysql is the CLI client that connects to it.",
+      "hints": [
+        "Notice the trailing 'd' (daemon) in mysqld."
+      ],
+      "solution": "mysqld runs the server engine, owns the data directory, and listens for connections. mysql is a client program used to send SQL to mysqld.",
+      "explanation": "You can connect multiple clients (CLI, Workbench, backend APIs) to the same mysqld server."
+    },
+    {
+      "id": "q-l1-ch4-002",
+      "level": 1,
+      "chapter_id": 4,
+      "topic_slug": "installing-mysql",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write the safe mysql CLI command to connect to localhost port 3307 as user root without exposing your password on the command line.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "mysql -h 127.0.0.1 -P 3307 -u root -p",
+      "hints": [
+        "Use uppercase -P for the port and bare -p for an interactive password prompt."
+      ],
+      "solution": "mysql -h 127.0.0.1 -P 3307 -u root -p",
+      "explanation": "Bare -p prompts interactively so the password never appears in shell history or process lists."
+    },
+    {
+      "id": "q-l1-ch4-003",
+      "level": 1,
+      "chapter_id": 4,
+      "topic_slug": "installing-mysql",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Why does running MySQL 8.4 with --bind-address=127.0.0.1 --port=3307 --mysqlx=OFF improve safety and coexist with an existing MySQL 8.0 install?",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "127.0.0.1 restricts access to the local machine; port 3307 avoids colliding with MySQL 8.0 on 3306; --mysqlx=OFF avoids opening unused port 33060.",
+      "hints": [
+        "Address each of the three flags individually."
+      ],
+      "solution": "--bind-address=127.0.0.1 blocks external network access.\n--port=3307 prevents collision with MySQL 8.0 listening on 3306.\n--mysqlx=OFF skips opening the extra X Protocol port 33060.",
+      "explanation": "Minimizing exposed ports and binding to loopback shrinks the local attack surface."
+    },
+    {
+      "id": "q-l1-ch4-004",
+      "level": 1,
+      "chapter_id": 4,
+      "topic_slug": "installing-mysql",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a query to verify the authenticated account and the active port of your current MySQL session.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Combine CURRENT_USER() and @@port in one SELECT."
+      ],
+      "solution": "SELECT CURRENT_USER(), @@port;",
+      "explanation": "Confirms both the exact user@host privilege identity and the server port you reached."
+    },
+    {
+      "id": "q-l1-ch4-005",
+      "level": 1,
+      "chapter_id": 4,
+      "topic_slug": "installing-mysql",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Spot the bug in this CLI command: mysql -h 127.0.0.1 -p 3307 -u root",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "Lowercase -p expects a password, not a port; with a space, 3307 is parsed as the database name. Use uppercase -P 3307 and add -p at the end.",
+      "hints": [
+        "Compare lowercase -p and uppercase -P."
+      ],
+      "solution": "Lowercase -p means password, and the space causes mysql to treat '3307' as a database name. Corrected: mysql -h 127.0.0.1 -P 3307 -u root -p",
+      "explanation": "Flag case sensitivity in mysql CLI catches almost every beginner once."
+    },
+    {
+      "id": "q-l1-ch4-006",
+      "level": 1,
+      "chapter_id": 4,
+      "topic_slug": "installing-mysql",
+      "type": "sql",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a query that confirms @@bind_address and @@datadir for your running MySQL 8.4 instance.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Query both system variables with SELECT."
+      ],
+      "solution": "SELECT @@bind_address, @@datadir;",
+      "explanation": "Lets you verify in one command that the server is local-only and reading from the intended data directory."
+    },
+
+    {
+      "id": "q-l1-ch5-001",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a SQL statement returning the text literal 'Hello MySQL' aliased as greeting.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Wrap text in single quotes and use AS greeting."
+      ],
+      "solution": "SELECT 'Hello MySQL' AS greeting;",
+      "explanation": "Single quotes denote a string literal and AS assigns a readable output column name."
+    },
+    {
+      "id": "q-l1-ch5-002",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a SQL statement returning the sum of 15 and 27 aliased as total.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "SELECT can evaluate arithmetic expressions without a FROM clause."
+      ],
+      "solution": "SELECT 15 + 27 AS total;",
+      "explanation": "Arithmetic expressions evaluate directly in a SELECT list."
+    },
+    {
+      "id": "q-l1-ch5-003",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a SQL statement that includes a valid MySQL single-line comment using -- and returns the number 42 aliased as answer.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Remember the required space immediately after -- in MySQL."
+      ],
+      "solution": "-- Return the answer\nSELECT 42 AS answer;",
+      "explanation": "MySQL requires whitespace after -- so it parses cleanly as a comment."
+    },
+    {
+      "id": "q-l1-ch5-004",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Classify each command into DDL, DML, DQL, DCL, or TCL: CREATE DATABASE, INSERT, SELECT, GRANT, ROLLBACK.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "CREATE DATABASE=DDL, INSERT=DML, SELECT=DQL, GRANT=DCL, ROLLBACK=TCL.",
+      "hints": [
+        "Definition vs. Manipulation vs. Query vs. Control vs. Transaction."
+      ],
+      "solution": "CREATE DATABASE -> DDL\nINSERT -> DML\nSELECT -> DQL\nGRANT -> DCL\nROLLBACK -> TCL",
+      "explanation": "Grouping commands by sublanguage clarifies permissions and transaction commit rules."
+    },
+    {
+      "id": "q-l1-ch5-005",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Return the exact string It's SQL 8.4 aliased as note using ANSI-standard single-quote escaping.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Double the apostrophe inside single quotes."
+      ],
+      "solution": "SELECT 'It''s SQL 8.4' AS note;",
+      "explanation": "Doubling '' inside single-quoted literals produces a single apostrophe across MySQL and ANSI SQL."
+    },
+    {
+      "id": "q-l1-ch5-006",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Return the literal 'paid' aliased using the reserved keyword order.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Quote reserved identifiers in MySQL with backticks."
+      ],
+      "solution": "SELECT 'paid' AS `order`;",
+      "explanation": "Backticks prevent MySQL from parsing order as part of ORDER BY."
+    },
+    {
+      "id": "q-l1-ch5-007",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Fix the bug in this query so it returns student names from school-v1 instead of the word 'full_name': SELECT 'full_name' FROM students;",
+      "dataset_id": "school-v1",
+      "tables_used": ["students"],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Remove the single quotes around the column name."
+      ],
+      "solution": "SELECT `full_name` FROM students;",
+      "explanation": "Single quotes create a constant string literal; bare identifiers or backticks reference the column."
+    },
+    {
+      "id": "q-l1-ch5-008",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a query using both a # line comment and a /* ... */ block comment that computes 12 * 3 AS product.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Place # on its own line and /* ... */ before or inline in the SELECT."
+      ],
+      "solution": "# Multiply two integers\nSELECT /* inline note */ 12 * 3 AS product;",
+      "explanation": "Both # and /* ... */ are valid comment forms in MySQL 8.4."
+    },
+    {
+      "id": "q-l1-ch5-009",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Why does --fix typo cause a syntax error in MySQL 8.4, whereas it runs cleanly in PostgreSQL?",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "MySQL requires at least one whitespace or control character immediately after -- to recognize a line comment; PostgreSQL does not.",
+      "hints": [
+        "Compare the character immediately after the second hyphen."
+      ],
+      "solution": "MySQL parses -- followed directly by a letter or digit as arithmetic/invalid syntax unless followed by whitespace or a control character. Always write -- fix typo.",
+      "explanation": "Knowing MySQL's stricter -- rule prevents confusing parse errors when copying SQL from other engines."
+    },
+    {
+      "id": "q-l1-ch5-010",
+      "level": 1,
+      "chapter_id": 5,
+      "topic_slug": "sql-syntax",
+      "type": "sql",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a single multi-line statement returning: (a) literal 'MySQL''s 8.4' AS `quote_test`, (b) 100 - 25 AS `select`, (c) literal 'OK' AS `status`.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Double the apostrophe and wrap the reserved word select in backticks."
+      ],
+      "solution": "SELECT\n  'MySQL''s 8.4' AS `quote_test`,\n  100 - 25 AS `select`,\n  'OK' AS `status`;",
+      "explanation": "Combines multi-line formatting, escaped quotes, expressions, and reserved-keyword backtick quoting."
+    },
+
+    {
+      "id": "q-l1-ch6-001",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Choose the best MySQL 8.4 data type for storing a product's price like 89.50.",
+      "dataset_id": "shop-v1",
+      "tables_used": ["products"],
+      "sample_data": null,
+      "expected_result": "DECIMAL(10, 2) (or another exact DECIMAL(M, 2)).",
+      "hints": [
+        "Avoid approximate binary floating-point types for currency."
+      ],
+      "solution": "DECIMAL(10, 2) stores exact base-10 currency values with 2 digits after the decimal point.",
+      "explanation": "FLOAT and DOUBLE introduce binary rounding drift on base-10 fractions."
+    },
+    {
+      "id": "q-l1-ch6-002",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "conceptual",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Choose the best MySQL 8.4 data type for a fixed 2-letter ISO country code such as 'IN' or 'US'.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "CHAR(2)",
+      "hints": [
+        "Fixed-length strings suit constant-width codes."
+      ],
+      "solution": "CHAR(2) avoids per-row length-prefix overhead for values that are always exactly 2 characters.",
+      "explanation": "Use CHAR for fixed codes and VARCHAR for variable-length text."
+    },
+    {
+      "id": "q-l1-ch6-003",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Select the boolean literals TRUE and FALSE aliased as is_open and is_closed.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "MySQL represents TRUE as 1 and FALSE as 0."
+      ],
+      "solution": "SELECT TRUE AS is_open, FALSE AS is_closed;",
+      "explanation": "In MySQL, BOOLEAN is an alias for TINYINT(1)."
+    },
+    {
+      "id": "q-l1-ch6-004",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Cast the string '2026-12-23' to a DATE aliased as today_date.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use CAST('...' AS DATE)."
+      ],
+      "solution": "SELECT CAST('2026-12-23' AS DATE) AS today_date;",
+      "explanation": "ISO YYYY-MM-DD is unambiguous and converts cleanly to native DATE."
+    },
+    {
+      "id": "q-l1-ch6-005",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Demonstrate exact decimal equality vs. binary floating-point inequality by selecting (0.1 + 0.2) = 0.3 AS exact_eq and (0.1e0 + 0.2e0) = 0.3e0 AS float_eq.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Compare the two expressions directly in SELECT."
+      ],
+      "solution": "SELECT (0.1 + 0.2) = 0.3 AS exact_eq, (0.1e0 + 0.2e0) = 0.3e0 AS float_eq;",
+      "explanation": "Decimal literals compute exact 0.3; scientific notation uses IEEE 754 floating-point approximation."
+    },
+    {
+      "id": "q-l1-ch6-006",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Compare character count and UTF-8 byte count for the rupee symbol '₹' using CHAR_LENGTH and LENGTH.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "CHAR_LENGTH counts characters; LENGTH counts bytes."
+      ],
+      "solution": "SELECT CHAR_LENGTH('₹') AS chars, LENGTH('₹') AS bytes;",
+      "explanation": "Under utf8mb4, multibyte symbols occupy more bytes than their character count."
+    },
+    {
+      "id": "q-l1-ch6-007",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "conceptual",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Why does MySQL's TIMESTAMP fail for storing a person's birth date of '1965-04-12'?",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "TIMESTAMP only supports 1970-01-01 to 2038-01-19 UTC; use DATE for birth dates.",
+      "hints": [
+        "Recall the start year and end year of TIMESTAMP."
+      ],
+      "solution": "TIMESTAMP starts at '1970-01-01 00:00:01' UTC and ends in 2038. Use DATE for birth dates, which covers 1000-01-01 to 9999-12-31 with no timezone shift.",
+      "explanation": "Historical dates and far-future dates always belong in DATE or DATETIME."
+    },
+    {
+      "id": "q-l1-ch6-008",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Cast '19.99' to DECIMAL(10, 2) AS unit_price and '2026-12-23 09:15:00' to DATETIME AS created_at.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use two CAST(...) expressions separated by a comma."
+      ],
+      "solution": "SELECT CAST('19.99' AS DECIMAL(10, 2)) AS unit_price, CAST('2026-12-23 09:15:00' AS DATETIME) AS created_at;",
+      "explanation": "Explicit casts ensure strings match intended column types."
+    },
+    {
+      "id": "q-l1-ch6-009",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "What is the largest positive value that fits in DECIMAL(5, 2), and why?",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "999.99",
+      "hints": [
+        "5 is total digits (precision), and 2 of them are reserved after the decimal point (scale)."
+      ],
+      "solution": "999.99 — DECIMAL(5, 2) allows 5 digits total: 3 before the decimal point and 2 after.",
+      "explanation": "A common mistake is assuming DECIMAL(5, 2) allows 5 digits before the decimal point."
+    },
+    {
+      "id": "q-l1-ch6-010",
+      "level": 1,
+      "chapter_id": 6,
+      "topic_slug": "data-types",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Explain the difference between UNSIGNED TINYINT and signed INT for storing a student's age, and state why INT(11) syntax is outdated in MySQL 8.4.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "TINYINT UNSIGNED uses 1 byte (0..255) vs. 4 bytes for INT; integer display widths like INT(11) are deprecated in MySQL 8.0/8.4.",
+      "hints": [
+        "Compare byte size and value range, then recall MySQL 8.4 display-width deprecation."
+      ],
+      "solution": "TINYINT UNSIGNED takes 1 byte and covers 0..255 (ample for age, rejects negatives), whereas INT takes 4 bytes. Integer display widths like INT(11) never restricted value range and are deprecated in MySQL 8.4.",
+      "explanation": "Picking compact types with accurate signedness keeps tables and indexes lean."
+    },
+
+    {
+      "id": "q-l1-ch7-001",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Create a database named practice_l1 safely so re-running the statement does not throw an error.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use CREATE DATABASE IF NOT EXISTS."
+      ],
+      "solution": "CREATE DATABASE IF NOT EXISTS practice_l1;",
+      "explanation": "IF NOT EXISTS makes setup scripts repeatable."
+    },
+    {
+      "id": "q-l1-ch7-002",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Switch your active session to the database practice_l1.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use the USE statement."
+      ],
+      "solution": "USE practice_l1;",
+      "explanation": "USE sets the default database for subsequent unqualified statements."
+    },
+    {
+      "id": "q-l1-ch7-003",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Write a query that returns the currently selected database name.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Call DATABASE() with SELECT."
+      ],
+      "solution": "SELECT DATABASE();",
+      "explanation": "Returns the active database name or NULL if none is selected."
+    },
+    {
+      "id": "q-l1-ch7-004",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "easy",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "List databases matching the exact name 'practice_l1'.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use SHOW DATABASES LIKE '...'."
+      ],
+      "solution": "SHOW DATABASES LIKE 'practice_l1';",
+      "explanation": "Filters database listings cleanly."
+    },
+    {
+      "id": "q-l1-ch7-005",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Create a database named notes_l1 using explicit CHARACTER SET utf8mb4 and COLLATE utf8mb4_0900_ai_ci with IF NOT EXISTS.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Include CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci."
+      ],
+      "solution": "CREATE DATABASE IF NOT EXISTS notes_l1 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;",
+      "explanation": "Explicit Unicode settings avoid legacy encoding surprises."
+    },
+    {
+      "id": "q-l1-ch7-006",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Inspect the exact CREATE DATABASE DDL stored by MySQL for notes_l1.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Use SHOW CREATE DATABASE."
+      ],
+      "solution": "SHOW CREATE DATABASE notes_l1;",
+      "explanation": "Verifies the effective character set and collation applied by MySQL."
+    },
+    {
+      "id": "q-l1-ch7-007",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Create a schema using the SCHEMA synonym named archive_l1 (with IF NOT EXISTS) and confirm it exists.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "In MySQL, CREATE SCHEMA is synonymous with CREATE DATABASE."
+      ],
+      "solution": "CREATE SCHEMA IF NOT EXISTS archive_l1;\nSHOW DATABASES LIKE 'archive_l1';",
+      "explanation": "MySQL treats SCHEMA and DATABASE identically."
+    },
+    {
+      "id": "q-l1-ch7-008",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "sql",
+      "difficulty": "medium",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Drop the temporary databases notes_l1, archive_l1, and practice_l1 safely so missing databases do not raise errors.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "",
+      "hints": [
+        "Run DROP DATABASE IF EXISTS for each name."
+      ],
+      "solution": "DROP DATABASE IF EXISTS notes_l1;\nDROP DATABASE IF EXISTS archive_l1;\nDROP DATABASE IF EXISTS practice_l1;",
+      "explanation": "IF EXISTS prevents cleanup scripts from failing when run twice."
+    },
+    {
+      "id": "q-l1-ch7-009",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Explain why dropping the mysql, information_schema, performance_schema, or sys databases is dangerous, and why ROLLBACK cannot save a dropped database.",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "Those are MySQL system schemas required for auth/metadata/monitoring; DROP DATABASE is DDL and auto-commits permanently.",
+      "hints": [
+        "Recall which sublanguage DROP belongs to and how MySQL handles DDL commits."
+      ],
+      "solution": "System schemas hold server authentication, metadata, and diagnostics; modifying them breaks MySQL. DROP DATABASE is DDL, which auto-commits immediately and cannot be undone with ROLLBACK.",
+      "explanation": "Always confirm SELECT DATABASE() and keep backups before running destructive DDL."
+    },
+    {
+      "id": "q-l1-ch7-010",
+      "level": 1,
+      "chapter_id": 7,
+      "topic_slug": "database-management",
+      "type": "conceptual",
+      "difficulty": "hard",
+      "status": "draft",
+      "verified_on_mysql_8_4": false,
+      "prompt": "Why should every new MySQL 8.4 database specify utf8mb4 instead of legacy utf8?",
+      "dataset_id": null,
+      "tables_used": [],
+      "sample_data": null,
+      "expected_result": "Legacy utf8 (utf8mb3) supports at most 3 bytes per character and fails on 4-byte Unicode characters (emoji, rare scripts); utf8mb4 supports full Unicode.",
+      "hints": [
+        "Think about emoji and 4-byte UTF-8 characters."
+      ],
+      "solution": "In MySQL, legacy utf8 (utf8mb3) truncates or rejects 4-byte characters like emoji and some international symbols. utf8mb4 supports the full Unicode range.",
+      "explanation": "Using utf8mb4 with utf8mb4_0900_ai_ci avoids encoding bugs from day one."
     }
   ]
 }
