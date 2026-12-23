@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.rate_limit import LoginRateLimiter
 from app.core.security import (
     generate_session_token,
     hash_password,
@@ -23,6 +24,39 @@ from app.schemas.auth import LoginRequest, MessageResponse, RegisterRequest, Use
 SESSION_COOKIE_NAME = "sqlmastery_session"
 
 router = APIRouter()
+
+_settings = get_settings()
+login_rate_limiter = LoginRateLimiter(
+    max_attempts=_settings.login_max_attempts,
+    max_ip_attempts=_settings.login_ip_max_attempts,
+    window_seconds=_settings.login_window_seconds,
+    lockout_seconds=_settings.login_lockout_seconds,
+)
+
+
+def _client_ip(request: Request) -> str:
+    """Resolve client IP without blindly trusting client-supplied headers.
+
+    When trusted_proxy_hops is 0 (default), X-Forwarded-For is ignored and the
+    direct peer address is returned. Behind N trusted reverse proxies (e.g.
+    1 for Render, 2 for Next.js rewrite + Render), take the Nth address from
+    the right end of X-Forwarded-For, which proxies append and clients cannot
+    forge.
+    """
+    settings = get_settings()
+    peer_ip = request.client.host if request.client else "unknown"
+    hops = settings.trusted_proxy_hops
+    if hops <= 0:
+        return peer_ip
+
+    forwarded = request.headers.get("x-forwarded-for")
+    if not forwarded:
+        return peer_ip
+
+    parts = [part.strip() for part in forwarded.split(",") if part.strip()]
+    if len(parts) < hops:
+        return peer_ip
+    return parts[-hops]
 
 
 def _set_session_cookie(response: Response, raw_token: str) -> None:
@@ -94,6 +128,13 @@ def register(
     response: Response,
     db: Session = Depends(get_db),
 ) -> User:
+    settings = get_settings()
+    if not settings.allow_registration:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Registration is disabled.",
+        )
+
     normalized_email = payload.email.lower().strip()
     existing = db.scalar(select(User).where(User.email == normalized_email))
     if existing is not None:
@@ -120,19 +161,32 @@ def register(
 @router.post("/login", response_model=UserResponse)
 def login(
     payload: LoginRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
 ) -> User:
     normalized_email = payload.email.lower().strip()
+    ip = _client_ip(request)
+
+    retry_after = login_rate_limiter.check_allowed(ip=ip, email=normalized_email)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many failed login attempts. Please try again later.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
     user = db.scalar(select(User).where(User.email == normalized_email))
     if user is None or not user.password_hash or not verify_password(
         payload.password, user.password_hash
     ):
+        login_rate_limiter.record_failure(ip=ip, email=normalized_email)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
         )
 
+    login_rate_limiter.record_success(ip=ip, email=normalized_email)
     raw_token = _create_session(db, user)
     _set_session_cookie(response, raw_token)
     return user
