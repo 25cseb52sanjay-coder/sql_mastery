@@ -201,6 +201,12 @@ def validate_content(root: Path) -> list[str]:
                 seen_ids.add(lid)
                 if level.get("published") is True:
                     published_levels.add(lid)
+            max_chapter = max(
+                (lvl.get("chapters", [0, 0])[1] for lvl in levels if isinstance(lvl.get("chapters"), list)),
+                default=0,
+            )
+            if max_chapter != 84:
+                errors.append(f"syllabus/levels.json must cover chapters 1..84 (got max chapter {max_chapter})")
 
     seen_slugs: set[str] = set()
     seen_qids: set[str] = set()

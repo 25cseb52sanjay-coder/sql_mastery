@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   python-checks:
@@ -24,6 +25,48 @@ jobs:
         run: pytest apps/api/tests -v
       - name: Run sandbox runner tests
         run: pytest apps/runner/tests -v
+
+  verify-mysql-84-level1:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Ensure mysql client is available
+        run: |
+          if ! command -v mysql >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y mysql-client
+          fi
+          mysql --version
+      - name: Verify Level 1 SQL against MySQL 8.4
+        env:
+          MYSQL_HOST: "127.0.0.1"
+          MYSQL_PORT: "3306"
+          MYSQL_USER: "root"
+        run: |
+          python tools/verify_mysql84_level1.py \
+            --mysql-bin "$(command -v mysql)" \
+            --ci-env \
+            --show-output | tee level1-mysql84-log.txt
+      - name: Upload MySQL 8.4 verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: level1-mysql84-log
+          path: level1-mysql84-log.txt
 
   web-checks:
     runs-on: ubuntu-latest
