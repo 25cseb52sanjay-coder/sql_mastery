@@ -1,3 +1,5 @@
+import { getServerApiBase } from "@/lib/server-api";
+
 interface SyllabusLevel {
   id: number;
   slug: string;
@@ -13,7 +15,7 @@ interface SyllabusData {
 }
 
 async function fetchSyllabus(): Promise<SyllabusData | null> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+  const apiBase = getServerApiBase();
   try {
     const res = await fetch(`${apiBase}/syllabus`, { cache: "no-store" });
     if (!res.ok) return null;

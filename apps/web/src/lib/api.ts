@@ -1,4 +1,5 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+// Browser requests always use same-origin /api/v1 via Next.js rewrites.
+const API_BASE = "/api/v1";
 
 export class ApiError extends Error {
   status: number;

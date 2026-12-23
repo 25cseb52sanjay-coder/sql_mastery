@@ -1,15 +1,53 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { LogIn, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { apiFetch } from "@/lib/api";
 import { NAV_ITEMS } from "@/lib/navigation";
+
+interface CurrentUser {
+  id: string;
+  email: string;
+  role: string;
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<CurrentUser>("/auth/me")
+      .then((data) => {
+        if (active) setUser(data);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  async function handleLogout() {
+    try {
+      await apiFetch("/auth/logout", { method: "POST" });
+    } finally {
+      setUser(null);
+      setMobileOpen(false);
+      router.push("/login");
+      router.refresh();
+    }
+  }
 
   const navLinks = (
     <nav className="space-y-1" aria-label="Primary navigation">
@@ -36,6 +74,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </nav>
   );
 
+  const authFooter = (
+    <div className="mt-4 border-t border-border pt-4">
+      {!authChecked ? (
+        <p className="px-3 text-xs text-muted">Checking session…</p>
+      ) : user ? (
+        <div className="space-y-2 px-2">
+          <p className="truncate text-xs text-muted" title={user.email}>
+            {user.email}
+          </p>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-foreground transition hover:border-primary"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      ) : (
+        <Link
+          href="/login"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-foreground transition hover:border-primary"
+        >
+          <LogIn className="h-4 w-4" aria-hidden="true" />
+          <span>Sign In</span>
+        </Link>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {/* Desktop sidebar */}
@@ -47,6 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ThemeToggle />
         </div>
         <div className="flex-1 overflow-y-auto">{navLinks}</div>
+        {authFooter}
       </aside>
 
       {/* Mobile drawer */}
@@ -77,6 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">{navLinks}</div>
+            {authFooter}
           </aside>
         </div>
       )}
